@@ -24,7 +24,7 @@ export const cloudEnabled = Boolean(url && key)
  *  can't receive an https redirect, and file:// origins are meaningless).
  *  Change this to wherever you host it. */
 const SITE_URL =
-  (import.meta.env.VITE_SITE_URL as string | undefined) || 'https://getitdone-app.netlify.app'
+  (import.meta.env.VITE_SITE_URL as string | undefined) || 'https://getitdone-schedule.netlify.app'
 
 function redirectHome(): string {
   if (Capacitor.isNativePlatform()) return SITE_URL
