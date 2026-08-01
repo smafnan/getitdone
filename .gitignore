@@ -10,3 +10,6 @@ Thumbs.db
 # not committed — CI creates them on demand.
 android/
 ios/
+
+# Netlify CLI link state (machine-local)
+.netlify/
