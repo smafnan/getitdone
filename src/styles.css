@@ -368,8 +368,10 @@ body {
 
 .hero-num {
   font-family: var(--display);
-  font-size: clamp(58px, 13vw, 116px);
-  line-height: 1.05;
+  /* a task's name, not a countdown's digits — big enough to read from
+     across the room, small enough that a real sentence still fits */
+  font-size: clamp(30px, 6vw, 64px);
+  line-height: 1.1;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
 }
@@ -1383,7 +1385,7 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
   font-weight: 600;
   color: var(--ink-dim);
 }
-.hero-num.small { font-size: clamp(30px, 6vw, 52px); }
+.hero-num.small { font-size: clamp(26px, 4.6vw, 46px); }
 .hero-num { overflow-wrap: anywhere; }
 
 /* ---------- Routine ---------- */

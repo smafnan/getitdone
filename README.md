@@ -1,66 +1,72 @@
 <div align="center">
 
-<img src="public/icon.svg" width="90" alt="Get It Done icon" />
+<img src="public/icon.svg" width="88" alt="Get It Done" />
 
-# G E T &nbsp; I T &nbsp; D O N E
+# Get It Done
 
 **Your whole day as one ordered timetable.**
 
-*Everyday tasks, laid end to end: this from 9:00 to 9:45, the next from 9:45 to 11:00,
-and so on until the day runs out. One screen tells you what you should be doing right now.*
+Everyday tasks laid end to end along the clock — this from 9:00 to 9:45, the next from
+9:45 to 11:00 — so you always know what you should be doing *right now*.
 
 <br/>
 
-### 🌐 [**Use it now → getitdone-schedule.netlify.app**](https://getitdone-schedule.netlify.app/)
+### [**→ getitdone-schedule.netlify.app**](https://getitdone-schedule.netlify.app/)
 
 [![Live](https://img.shields.io/badge/live-getitdone--schedule.netlify.app-2C8C4A?logo=netlify&logoColor=32E6E2)](https://getitdone-schedule.netlify.app/)
+[![Demo](https://img.shields.io/badge/try_the_demo-no_signup-E4572E)](https://getitdone-schedule.netlify.app/?demo)
 ![React](https://img.shields.io/badge/React_18-1B1B1B?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-1B1B1B?logo=typescript&logoColor=3178C6)
-![Vite](https://img.shields.io/badge/Vite-1B1B1B?logo=vite&logoColor=B73BFE)
-![Capacitor](https://img.shields.io/badge/Capacitor_8-Android_%26_iOS-1B1B1B?logo=capacitor&logoColor=119EFF)
-![Electron](https://img.shields.io/badge/Electron-desktop-1B1B1B?logo=electron&logoColor=9FEAF9)
-![Supabase](https://img.shields.io/badge/Supabase-optional_sync-3FCF8E?logo=supabase&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite_5-1B1B1B?logo=vite&logoColor=B73BFE)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-0080FF)
 
 <br/>
 
-<img src="docs/day.jpg" width="820" alt="The day, block by block" />
+<img src="docs/day.jpg" width="880" alt="The day: what you are doing right now, and the timetable it sits in" />
 
 </div>
 
 ---
 
-## The idea
+## Why
 
-Most task apps give you a list. A list tells you *what*, never *when* — so the day gets
-away from you.
+A to-do list tells you **what**. It never tells you **when** — so the list grows, the day
+disappears, and neither one ever meets the other.
 
-Get It Done only does one thing: it takes the tasks you do every day, gives each one a
-length, and lays them out in order along the clock. The first block starts when your day
-starts; every other block begins where the one above it ended. Pin the fixed points —
-lunch at 13:00, the school run at 15:30 — and everything else flows between them.
+Get It Done does one thing instead: it takes the tasks you do every day, gives each one a
+**length**, and lays them out in order along the clock. The first block starts when your
+day starts. Every block after it begins where the one above it ended. Pin the immovable
+things — lunch at 13:00, the school run at 15:30 — and everything else flows between them.
 
-That is the whole app. Nothing to configure, no projects, no labels.
+Change one block's length and the rest of the day moves with it. That is the entire app.
+No projects, no labels, no priorities, no inbox.
 
 ---
 
-## What it does
+## Features
 
 | | |
 |---|---|
-| **A day, in order** | Every task from a start time to an end time, one after another. Change a length and the rest of the day moves with it. |
-| **Everyday tasks** | A routine builds each new day for you. Edit the routine once; every day you haven't touched follows along. |
-| **Right now** | A single line at the top: what you're meant to be doing, how far in you are, how long is left, what's next. |
-| **Pins and gaps** | Pin the immovable things to a clock time. Empty stretches show up as *free* — and a pin that lands before the previous block finishes is flagged, not silently swallowed. |
-| **Per-weekday** | A routine task can run every day, or only on the days you pick. |
-| **A chime** | A soft bell (and a notification, if you allow one) the moment the clock walks into the next block. |
-| **Looking back** | Saved days, kept-block rate, hours actually done, and which tasks you keep scheduling but never do. |
-| **Three themes** | Paper (hand-drawn light), Night (the same doodle in chalk), Neo (modern, luminous). Eight display fonts. |
-| **Yours** | Everything is stored on your device. An account is optional; without one nothing leaves the machine. |
+| **A day, in order** | Every task from a start time to an end time, back to back. Adjust one length and everything downstream re-times itself instantly. |
+| **Everyday tasks** | A routine builds each new day for you. Edit it once and every day you haven't touched follows along — yesterday stays exactly as it was. |
+| **"Right now"** | One line at the top: the block you're in, how far through it you are, how long is left, and what's next. |
+| **Pins & free time** | Pin the fixed points of the day to a clock time. The empty stretches between them are shown as *free*, with the minutes counted. |
+| **Clash detection** | A pin that lands before the previous block has finished is flagged in red — and the blocks after it hold their ground, so one bad pin never shunts your whole afternoon. |
+| **Per-weekday routines** | A routine task can run every day, or only on the days you choose. |
+| **A chime** | A soft WebAudio bell — plus a system notification, if you allow one — the moment the clock walks into the next block. |
+| **Review** | Saved days, your streak, the share of blocks you actually kept, hours done vs. planned, and which tasks you keep scheduling but never do. |
+| **Drag, tick, colour** | Reorder by dragging or with the arrows, tick blocks off, tag them with sticker colours. |
+| **Three themes** | Paper (hand-drawn light), Night (the same doodle in chalk), Neo (modern, luminous) — with eight display faces, all self-hosted. |
+| **Local-first** | Everything lives on your device. An account is optional; without one nothing ever leaves the machine. |
+| **Everywhere** | Installable PWA, desktop app via Electron with auto-update, Android & iOS via Capacitor. |
 
 <p align="center">
-  <img src="docs/routine.jpg" width="440" alt="The everyday routine" />
-  <img src="docs/review.jpg" width="440" alt="Looking back over the days" />
+  <img src="docs/routine.jpg" width="49%" alt="The everyday routine" />
+  <img src="docs/review.jpg" width="49%" alt="Review: what actually happened" />
+</p>
+<p align="center">
+  <em>Left: the everyday tasks each day is built from. Right: what actually happened.</em>
 </p>
 
 ---
@@ -74,112 +80,152 @@ cursor = the day's start time
 
 for each block, in order:
     if the block is pinned to a clock time:
-        start = that time                  (the space before it is "free")
+        start = that time            → the space before it becomes "free"
     else:
-        start = cursor                     (it follows the one above)
+        start = cursor               → it follows the block above
     end    = start + its length
     cursor = end
 ```
 
-A pin earlier than the day's start simply starts the day earlier. A pin that lands
-*before the previous block has finished* is a clash: it is drawn in red and the blocks
-after it keep their old ground, so one bad pin never shunts the whole afternoon.
+Three details make it behave the way people actually expect:
 
-Days you have edited are stored. Days you haven't are *derived* from the routine on the
-fly — which is why changing the routine updates tomorrow, but never rewrites last Tuesday.
+- **A pin earlier than the day's start** simply starts the day earlier — it isn't a conflict.
+- **A pin that overlaps the block above it** is a clash: drawn in red, and the cursor does
+  *not* rewind, so the rest of the day keeps its existing times.
+- **A day that runs past midnight** keeps counting; the timetable says so rather than
+  wrapping around to the morning.
+
+Days you've edited are **saved**. Days you haven't are **derived** from the routine on the
+fly — which is why changing the routine updates tomorrow but never rewrites last Tuesday.
 Past days with nothing saved stay empty rather than inventing a history you never lived.
+
+<p align="center">
+  <img src="docs/night.jpg" width="880" alt="The timetable in the Night theme, with the live block and a free stretch" />
+</p>
 
 ---
 
-## Run it
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | React 18 + TypeScript, no state library — the whole domain is one `AppState` object |
+| Build | Vite 5, `vite-plugin-pwa` (Workbox) for offline + update prompts |
+| Styling | Hand-written CSS with themeable custom properties; no framework, no runtime CSS |
+| Storage | `localStorage`, mirrored into native Preferences on Android/iOS |
+| Sync | Supabase (Postgres + row-level security) — entirely optional |
+| Desktop | Electron + `electron-updater`, publishing to GitHub Releases |
+| Mobile | Capacitor 8 |
+| Hosting | Netlify |
+
+Zero runtime dependencies beyond React, the Supabase client and the Capacitor bridges.
+Fonts, icons and the chime are all local — the app makes no third-party requests.
+
+---
+
+## Getting started
 
 ```bash
+git clone https://github.com/smafnan/getitdone.git
+cd getitdone
 npm install
-npm run dev          # http://localhost:5173
-npm run build        # production build into dist/
-npm run preview      # serve that build
+npm run dev            # http://localhost:5173
 ```
 
-Add `?demo` to the URL for a populated sample (a fortnight of finished days) that is never
-saved. `?tab=review` and `?theme=night` work too.
+| Script | What it does |
+|---|---|
+| `npm run dev` | Vite dev server with HMR |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run electron` | Run the built app in Electron |
+| `npm run dist:mac` / `:win` / `:linux` | Package desktop installers into `release/` |
 
-### Desktop (Electron)
+URL flags: `?demo` for a populated fortnight that is never saved, `?tab=review`,
+`?theme=night`.
 
-```bash
-npm run build
-npm run electron     # run the built app
-npm run dist:mac     # or dist:win / dist:linux — installers into release/
-```
-
-### Phone (Capacitor)
+<details>
+<summary><strong>Mobile builds</strong></summary>
 
 ```bash
 npm run build
 npx cap sync
-npx cap open android   # or ios
+npx cap open android    # or: npx cap open ios
 ```
 
+The native projects are generated rather than committed — CI creates them on demand.
 The web build is also an installable PWA: open it on a phone and *Add to Home Screen*.
+</details>
 
-### Icons
+<details>
+<summary><strong>Regenerating icons and splash screens</strong></summary>
 
-`public/icon.svg` is the source of truth for every icon and splash screen:
+`public/icon.svg` is the single source of truth:
 
 ```bash
 npm i -D sharp png-to-ico
 node scripts/gen-icons.mjs
 ```
 
+Writes every PWA icon, the iOS splash screens, and the desktop `build/icon.png` + `.ico`.
+</details>
+
 ---
 
 ## Cloud sync (optional)
 
-Get It Done is local-first: everything works, forever, with no account. If you want the
-same schedule on your laptop and your phone:
+Get It Done is local-first and complete without an account. To carry the same schedule
+between your laptop and your phone:
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Run [`supabase/schema.sql`](supabase/schema.sql) in its SQL editor.
-3. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and
-   `VITE_SUPABASE_ANON_KEY` (and `VITE_SITE_URL` if you deploy it somewhere).
-4. Rebuild.
+1. Create a free project at [supabase.com](https://supabase.com)
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in its SQL editor
+3. Copy `.env.example` → `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+4. Rebuild
 
-Without those two variables the entire account layer switches itself off and the app runs
-in local-only mode — no dead sign-in buttons, no errors.
+Without those variables the entire account layer switches itself off — no dead sign-in
+buttons, no errors, no failed requests.
 
-**Nothing is ever overwritten.** When two devices have both been edited, they merge:
-each day goes to whichever device edited *that day* most recently, and a day only one
-side has always survives. The same is true of the routine, the day-start time and your
-profile — they carry their own edit stamps.
+**Nothing is ever overwritten.** When two devices have both been edited offline, they
+*merge*: every day carries its own edit stamp and goes to whichever device touched that
+day most recently, and a day only one side has always survives. The routine, the day-start
+time and your profile are stamped the same way, independently of each other.
+
+The account layer also carries email/password and GitHub sign-in, magic links, TOTP
+two-factor, a device list, and in-app account deletion.
 
 ---
 
-## Layout
+## Project layout
 
 ```
 src/
-  lib.ts              the whole domain: blocks, routines, the layout rule,
-                      persistence, and the cross-device merge
-  App.tsx             shell — tabs, themes, fonts, sync plumbing
-  alarms.ts           the chime when the clock enters a block
-  sound.ts            a WebAudio bell, no audio files
+  lib.ts              the whole domain — blocks, routines, the layout rule,
+                      persistence, and the cross-device merge (no React)
+  App.tsx             shell: tabs, themes, fonts, sync plumbing
+  alarms.ts           the chime as the clock enters a block
+  sound.ts            a WebAudio bell — no audio files
   cloud.ts            Supabase auth + state sync (inert without env vars)
   native.ts           mirrors storage into Android/iOS Preferences
   update.ts           "there's a new version" — desktop, PWA and Android
   sections/
-    Day.tsx           the timetable — the app's whole point
+    Day.tsx           the timetable
     Routine.tsx       the everyday tasks each day is built from
     Review.tsx        what actually happened
-    Profile.tsx       you, look & feel, export/import
-electron/             desktop shell + auto-update
+    Profile.tsx       you, look & feel, export / import
+electron/             desktop shell + auto-update over GitHub Releases
 supabase/schema.sql   one table, row-level security, in-app account deletion
+.github/workflows/    tagged builds: desktop installers + Android APK
 ```
+
+The domain lives entirely in `lib.ts` as pure functions over plain data — `layout()`,
+`planFor()`, `mergeStates()` — so the scheduling rules can be reasoned about, and tested,
+without rendering anything.
 
 ---
 
 ## Credits
 
-Built on the bones of [**Compound**](https://github.com/smafnan/compound) — same stack,
-same hand-drawn "Doodle Deli" design system, same local-first-with-optional-sync
-architecture. Compound makes time *visible*; Get It Done puts it *in order*.
+Built on the bones of [**Compound**](https://github.com/smafnan/compound) — the same stack
+and the same hand-drawn "Doodle Deli" design system. Compound makes time *visible*;
+Get It Done puts it *in order*.
 
-MIT — see [LICENSE](LICENSE).
+MIT © [smafnan](https://github.com/smafnan) — see [LICENSE](LICENSE).
