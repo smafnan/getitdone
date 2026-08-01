@@ -11,6 +11,9 @@ and so on until the day runs out. One screen tells you what you should be doing 
 
 <br/>
 
+### 🌐 [**Use it now → getitdone-schedule.netlify.app**](https://getitdone-schedule.netlify.app/)
+
+[![Live](https://img.shields.io/badge/live-getitdone--schedule.netlify.app-2C8C4A?logo=netlify&logoColor=32E6E2)](https://getitdone-schedule.netlify.app/)
 ![React](https://img.shields.io/badge/React_18-1B1B1B?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-1B1B1B?logo=typescript&logoColor=3178C6)
 ![Vite](https://img.shields.io/badge/Vite-1B1B1B?logo=vite&logoColor=B73BFE)
