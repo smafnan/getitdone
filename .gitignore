@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+*.local
+.env
+.DS_Store
+Thumbs.db
+
+# Native shells are generated from capacitor.config.ts (`npx cap add …`),
+# not committed — CI creates them on demand.
+android/
+ios/

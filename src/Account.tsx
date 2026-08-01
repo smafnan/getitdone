@@ -1,0 +1,369 @@
+import { useState } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { AppState } from './lib'
+import {
+  SyncStatus, cloudEnabled, deleteAccount, sendMagicLink, sendPasswordReset,
+  signIn, signInWithProvider, signOut, signOutEverywhere, signUp,
+  updateEmail, updatePassword,
+} from './cloud'
+import Security from './Security'
+
+interface Props {
+  user: User | null
+  status: SyncStatus
+  state: AppState
+  setState: React.Dispatch<React.SetStateAction<AppState>>
+  onClose: () => void
+}
+
+const STATUS_TEXT: Record<SyncStatus, string> = {
+  'off': 'saved on this device',
+  'signed-out': 'not logged in',
+  'syncing': 'saving…',
+  'synced': 'everything backed up ✓',
+  'error': 'save failed — will retry automatically',
+}
+
+export default function Account(props: Props) {
+  return (
+    <div className="modal-backdrop" onClick={props.onClose}>
+      <div className="panel modal" onClick={(e) => e.stopPropagation()}>
+        {props.user ? <AccountInfo {...props} /> : <AuthForm {...props} />}
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- log in / create account ---------------- */
+
+function AuthForm({ onClose, setState }: Props) {
+  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [exists, setExists] = useState(false)
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    setExists(false)
+    if (mode === 'in') {
+      const err = await signIn(email, password)
+      if (err) setError(friendly(err))
+      else onClose()
+    } else {
+      const res = await signUp(email, password)
+      if (res.status === 'exists') {
+        setExists(true)
+      } else if (res.status === 'error') {
+        setError(friendly(res.message))
+      } else {
+        if (name.trim()) {
+          setState((s) => ({ ...s, profile: { ...s.profile, name: name.trim() } }))
+        }
+        if (res.needsConfirm) {
+          setNotice(
+            'Account created! We sent you a verification email — the link brings you straight back here, logged in.',
+          )
+        } else {
+          onClose() // confirmations are off — the session is already live
+        }
+      }
+    }
+    setBusy(false)
+  }
+
+  if (!cloudEnabled) {
+    return (
+      <>
+        <ModalHead title="Account" onClose={onClose} />
+        <p>Accounts aren't available in this version of the app.</p>
+        <p className="muted">
+          Everything you do is saved safely on this device — nothing is lost when you close the app.
+        </p>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <ModalHead title={mode === 'in' ? 'Log in' : 'Create account'} onClose={onClose} />
+
+      <div className="auth-tabs">
+        <button className={`auth-tab ${mode === 'in' ? 'on' : ''}`} onClick={() => { setMode('in'); setError(null); setExists(false) }}>
+          {'Log in'}
+        </button>
+        <button className={`auth-tab ${mode === 'up' ? 'on' : ''}`} onClick={() => { setMode('up'); setError(null); setExists(false) }}>
+          {'Create account'}
+        </button>
+      </div>
+
+      <form className="account-form" onSubmit={submit}>
+        {mode === 'up' && (
+          <input
+            type="text"
+            placeholder="Your name"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        )}
+        <input
+          type="email"
+          required
+          placeholder="Email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          type="password"
+          required
+          minLength={6}
+          placeholder={mode === 'up' ? 'Choose a password (6+ characters)' : 'Password'}
+          autoComplete={mode === 'up' ? 'new-password' : 'current-password'}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button type="submit" className="btn-accent auth-submit" disabled={busy}>
+          {busy ? '…' : mode === 'in' ? 'Log in' : 'Sign up'}
+        </button>
+      </form>
+
+      <div className="auth-divider"><span>or</span></div>
+      <div className="social-row">
+        <button className="social-btn" disabled={busy} onClick={() => void signInWithProvider('github')}>
+           Continue with GitHub
+        </button>
+      </div>
+
+      {mode === 'in' && (
+        <div className="auth-alt">
+          <button
+            className="chip-btn"
+            disabled={busy}
+            onClick={async () => {
+              if (!email.trim()) { setError('Type your email first.'); return }
+              setBusy(true); setError(null)
+              const err = await sendMagicLink(email.trim())
+              setBusy(false)
+              if (err) setError(friendly(err))
+              else setNotice('Login link sent — check your inbox and tap it on this device.')
+            }}
+          >
+            ✉ {'Email me a login link'}
+          </button>
+          <button
+            className="chip-btn"
+            disabled={busy}
+            onClick={async () => {
+              if (!email.trim()) { setError('Type your email first.'); return }
+              setBusy(true); setError(null)
+              const err = await sendPasswordReset(email.trim())
+              setBusy(false)
+              if (err) setError(friendly(err))
+              else setNotice('Reset link sent — opening it logs you in so you can set a new password.')
+            }}
+          >
+            {'Forgot password?'}
+          </button>
+        </div>
+      )}
+
+      {exists && (
+        <div className="form-error exists-note">
+          <p>An account with this email already exists. Please log in instead.</p>
+          <button
+            className="btn-accent"
+            onClick={() => {
+              setMode('in')
+              setExists(false)
+              setError(null)
+            }}
+          >
+            Go to log in →
+          </button>
+        </div>
+      )}
+      {error && <p className="form-error">{error}</p>}
+      {notice && <p className="muted small">{notice}</p>}
+
+      <p className="muted small">
+        One account keeps your routine, your days and everything you have ticked off safe — log in anywhere and
+        everything follows you, live.
+      </p>
+    </>
+  )
+}
+
+/* ---------------- account info (signed in) ---------------- */
+
+function AccountInfo({ user, status, state, setState, onClose }: Props) {
+  const [view, setView] = useState<'profile' | 'security'>('profile')
+  const [email, setEmail] = useState(user?.email ?? '')
+  const [pw1, setPw1] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  function patch(field: 'name' | 'goal', value: string) {
+    setState((s) => ({ ...s, profile: { ...s.profile, [field]: value } }))
+  }
+
+  async function saveEmail() {
+    if (!email.trim() || email === user?.email) return
+    setBusy(true)
+    const err = await updateEmail(email.trim())
+    setBusy(false)
+    setMsg(err ? { ok: false, text: friendly(err) } : { ok: true, text: 'Check your new email for a confirmation link.' })
+  }
+
+  async function savePassword() {
+    if (pw1.length < 6) {
+      setMsg({ ok: false, text: 'Password needs at least 6 characters.' })
+      return
+    }
+    setBusy(true)
+    const err = await updatePassword(pw1)
+    setBusy(false)
+    setPw1('')
+    setMsg(err ? { ok: false, text: friendly(err) } : { ok: true, text: 'Password updated ✓' })
+  }
+
+  return (
+    <>
+      <ModalHead title={'Your account'} onClose={onClose} />
+      <p className="muted small acc-status">{STATUS_TEXT[status]}</p>
+
+      <div className="auth-tabs">
+        <button className={`auth-tab ${view === 'profile' ? 'on' : ''}`} onClick={() => setView('profile')}>
+          {'Profile'}
+        </button>
+        <button className={`auth-tab ${view === 'security' ? 'on' : ''}`} onClick={() => setView('security')}>
+          {'Security'}
+        </button>
+      </div>
+
+      {view === 'security' && <Security />}
+
+      {view === 'profile' && (
+      <>
+      <div className="acc-fields">
+        <label className="acc-row">
+          <span>{'Name'}</span>
+          <input
+            type="text"
+            placeholder="Your name"
+            value={state.profile.name}
+            onChange={(e) => patch('name', e.target.value)}
+          />
+        </label>
+
+        <label className="acc-row">
+          <span>{'Goal'}</span>
+          <input
+            type="text"
+            placeholder="What are these days for?"
+            value={state.profile.goal}
+            onChange={(e) => patch('goal', e.target.value)}
+          />
+        </label>
+
+        <label className="acc-row">
+          <span>{'Email'}</span>
+          <div className="acc-inline">
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {email !== user?.email && (
+              <button className="btn-ghost" disabled={busy} onClick={() => void saveEmail()}>{'save'}</button>
+            )}
+          </div>
+        </label>
+
+        <label className="acc-row">
+          <span>{'Password'}</span>
+          <div className="acc-inline">
+            <input
+              type="password"
+              placeholder="New password"
+              autoComplete="new-password"
+              value={pw1}
+              onChange={(e) => setPw1(e.target.value)}
+            />
+            {pw1 && (
+              <button className="btn-ghost" disabled={busy} onClick={() => void savePassword()}>{'save'}</button>
+            )}
+          </div>
+        </label>
+
+        <label className="acc-row">
+          <span>{'Member since'}</span>
+          <input type="text" value={state.profile.joined} readOnly />
+        </label>
+      </div>
+
+      {msg && <p className={msg.ok ? 'muted small' : 'form-error'}>{msg.text}</p>}
+
+      <div className="modal-actions">
+        <button className="btn-ghost" disabled={busy} onClick={() => void signOut()}>
+          {'Log out'}
+        </button>
+        <button
+          className="btn-ghost"
+          disabled={busy}
+          title="Sign out on every device where this account is logged in"
+          onClick={() => void signOutEverywhere()}
+        >
+          {'Log out everywhere'}
+        </button>
+        <button
+          className="btn-ghost danger"
+          disabled={busy}
+          onClick={async () => {
+            if (!window.confirm('Delete your account and ALL backed-up data permanently? The copy on this device stays.')) return
+            setBusy(true)
+            const err = await deleteAccount()
+            setBusy(false)
+            if (err) setMsg({ ok: false, text: friendly(err) })
+          }}
+        >
+          {'Delete account'}
+        </button>
+      </div>
+      <p className="muted small">
+        Name and goal save instantly. Everything you do here is backed up to your account
+        automatically.
+      </p>
+      </>
+      )}
+    </>
+  )
+}
+
+function ModalHead({ title, onClose }: { title: string; onClose: () => void }) {
+  return (
+    <div className="panel-head">
+      <h2>{title}</h2>
+      <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
+    </div>
+  )
+}
+
+/** Turn provider errors into plain human language. */
+function friendly(err: string): string {
+  const e = err.toLowerCase()
+  if (e.includes('invalid login')) return 'Wrong email or password.'
+  if (e.includes('not confirmed')) return 'Please confirm your email first — check your inbox.'
+  if (e.includes('already registered')) return 'That email already has an account — try logging in.'
+  if (e.includes('at least 6')) return 'Password needs at least 6 characters.'
+  if (e.includes('rate limit')) return 'Too many tries — wait a minute and try again.'
+  return err
+}
