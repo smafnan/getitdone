@@ -60,6 +60,7 @@ No projects, no labels, no priorities, no inbox.
 | **Three themes** | Paper (hand-drawn light), Night (the same doodle in chalk), Neo (modern, luminous) — with eight display faces, all self-hosted. |
 | **Local-first** | Everything lives on your device. An account is optional; without one nothing ever leaves the machine. |
 | **Everywhere** | Installable PWA, desktop app via Electron with auto-update, Android & iOS via Capacitor. |
+| **Built for the phone** | On a narrow screen each block becomes a full-width card — the time on its own line, the colour as the left edge — so the controls stay reachable down to 320px. Verified for horizontal overflow across 16 widths. |
 
 <p align="center">
   <img src="docs/routine.jpg" width="49%" alt="The everyday routine" />
@@ -102,6 +103,24 @@ Past days with nothing saved stay empty rather than inventing a history you neve
 <p align="center">
   <img src="docs/night.jpg" width="880" alt="The timetable in the Night theme, with the live block and a free stretch" />
 </p>
+
+---
+
+## On a phone
+
+The desktop row puts the time, the rail and every control on one line. That does not
+survive a 320px screen, so below 520px the row re-forms as a full-width card: the times
+move to their own line, the coloured rail becomes the card's left edge, and the controls
+settle into two fixed rows — length and pin, then colours and actions. Nothing wraps by
+accident.
+
+<p align="center">
+  <img src="docs/mobile.png" width="330" alt="The timetable on a 390px phone" />
+</p>
+
+Also handled: the tab bar docks to the bottom with safe-area padding, every text field is
+16px so iOS never zooms on focus, the bar collapses to one line in landscape, tablets get
+the tabs on their own row, and hover-only affordances are switched off on touch devices.
 
 ---
 

@@ -340,47 +340,53 @@ function Timeline({ slots, cur, now, isToday, onPatch, onMove, onDelete }: {
                   <span className="block-len">{shortDuration(b.min)}</span>
                 </div>
 
+                {/* two deliberate lines: on a wide screen `.ctrl-line` is
+                    display:contents, so all of this sits on one row */}
                 <div className="block-ctrl">
-                  <div className="stepper" role="group" aria-label="Length">
-                    <button onClick={() => onPatch(b.id, { min: clampMin(b.min - 5) })} aria-label="5 minutes shorter">−</button>
-                    <input
-                      type="number"
-                      min={1}
-                      max={1440}
-                      step={1}
-                      value={b.min}
-                      onChange={(e) => onPatch(b.id, { min: clampMin(Number(e.target.value)) })}
-                      aria-label="Minutes"
-                    />
-                    <button onClick={() => onPatch(b.id, { min: clampMin(b.min + 5) })} aria-label="5 minutes longer">+</button>
-                  </div>
-
-                  <label className="pin" data-tip="Pin this to a clock time (leave empty to follow the block above)">
-                    <span aria-hidden>📌</span>
-                    <input
-                      type="time"
-                      value={b.at ?? ''}
-                      onChange={(e) => onPatch(b.id, { at: e.target.value || undefined })}
-                      aria-label="Pin to a start time"
-                    />
-                  </label>
-
-                  <div className="dots" role="group" aria-label="Colour">
-                    {COLORS.map((c) => (
-                      <button
-                        key={c.id}
-                        className={`dot d-${c.id} ${(b.color ?? 'plain') === c.id ? 'on' : ''}`}
-                        title={c.label}
-                        onClick={() => onPatch(b.id, { color: c.id as ColorId })}
+                  <div className="ctrl-line">
+                    <div className="stepper" role="group" aria-label="Length">
+                      <button onClick={() => onPatch(b.id, { min: clampMin(b.min - 5) })} aria-label="5 minutes shorter">−</button>
+                      <input
+                        type="number"
+                        min={1}
+                        max={1440}
+                        step={1}
+                        value={b.min}
+                        onChange={(e) => onPatch(b.id, { min: clampMin(Number(e.target.value)) })}
+                        aria-label="Minutes"
                       />
-                    ))}
+                      <button onClick={() => onPatch(b.id, { min: clampMin(b.min + 5) })} aria-label="5 minutes longer">+</button>
+                    </div>
+
+                    <label className="pin" data-tip="Pin this to a clock time (leave empty to follow the block above)">
+                      <span aria-hidden>📌</span>
+                      <input
+                        type="time"
+                        value={b.at ?? ''}
+                        onChange={(e) => onPatch(b.id, { at: e.target.value || undefined })}
+                        aria-label="Pin to a start time"
+                      />
+                    </label>
                   </div>
 
-                  <span className="spacer" />
+                  <div className="ctrl-line">
+                    <div className="dots" role="group" aria-label="Colour">
+                      {COLORS.map((c) => (
+                        <button
+                          key={c.id}
+                          className={`dot d-${c.id} ${(b.color ?? 'plain') === c.id ? 'on' : ''}`}
+                          title={c.label}
+                          onClick={() => onPatch(b.id, { color: c.id as ColorId })}
+                        />
+                      ))}
+                    </div>
 
-                  <button className="icon-btn" onClick={() => onMove(i, i - 1)} disabled={i === 0} aria-label="Move up">▲</button>
-                  <button className="icon-btn" onClick={() => onMove(i, i + 1)} disabled={i === slots.length - 1} aria-label="Move down">▼</button>
-                  <button className="icon-btn" onClick={() => onDelete(b.id)} aria-label="Delete">✕</button>
+                    <span className="spacer" />
+
+                    <button className="icon-btn" onClick={() => onMove(i, i - 1)} disabled={i === 0} aria-label="Move up">▲</button>
+                    <button className="icon-btn" onClick={() => onMove(i, i + 1)} disabled={i === slots.length - 1} aria-label="Move down">▼</button>
+                    <button className="icon-btn" onClick={() => onDelete(b.id)} aria-label="Delete">✕</button>
+                  </div>
                 </div>
 
                 {s.clash && (

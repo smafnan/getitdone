@@ -184,7 +184,7 @@ html[data-theme='neo'] {
 }
 
 /* neo straightens the doodle: no tilts, thin luminous borders */
-html[data-theme='neo'] :is(.brand, .brand-sun, .tab, .panel-head h2, .hero-kicker,
+html[data-theme='neo'] :is(.brand, .brand-mark, .tab, .panel-head h2, .hero-kicker,
 .btn-accent, .delta, .stat-card, .month-name, .dl-row.primary, .fld > span,
 .foot, .tick.done, .chip, .chip-btn, .avatar) {
   transform: none;
@@ -262,7 +262,7 @@ body {
   transform: rotate(-1.2deg);
 }
 
-.brand-sun { width: 34px; height: 34px; flex: none; transform: rotate(8deg); }
+.brand-mark { width: 32px; height: 32px; flex: none; transform: rotate(-2deg); }
 
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -1481,13 +1481,21 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
 .panel.danger { border-color: var(--bad); }
 .panel.danger .panel-head h2 { color: var(--bad); }
 
-/* ---------- Mobile ---------- */
+/* ---------- Mobile ----------
+   The timetable is the hard case: a block carries a tick, a title, a
+   length, a stepper, a pin, six colours and four buttons. On a wide
+   screen they sit on one line; below 680px `.ctrl-line` stops being
+   display:contents and splits them into two deliberate rows instead of
+   letting flex-wrap scatter them.
+   ------------------------------------------------------------------ */
+
+.ctrl-line { display: contents; }
 
 @media (max-width: 680px) {
   .app { padding-left: 14px; padding-right: 14px; }
 
   .topbar { position: static; flex-direction: column; align-items: stretch; gap: 12px; }
-  .brand { justify-content: center; }
+  .brand { justify-content: center; font-size: 19px; }
   .ctrls { justify-content: center; }
 
   .tabs {
@@ -1505,24 +1513,175 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
   }
   .tab { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 11.5px; min-width: 0; }
   .tab-icon { font-size: 16px; }
+  .tab:nth-child(odd), .tab:nth-child(even) { transform: none; }
+  .tab.active { transform: scale(1.04); }
 
-  .hero { padding: 24px 14px 22px; }
-  .panel { padding: 16px 14px; }
+  .hero { padding: 22px 14px 20px; }
+  .panel { padding: 16px 12px; }
+  .datebar { gap: 8px; }
+  .datebar-mid { font-size: 17px; gap: 8px; }
 
-  .block-row { grid-template-columns: 62px 12px minmax(0, 1fr); gap: 9px; padding: 9px 10px; }
+  /* every control that can be typed into gets 16px: anything smaller
+     makes iOS Safari zoom the page the moment it is focused */
+  input, select, textarea { font-size: 16px; }
+  .stepper input, .pin input, .fld input, .date-in,
+  .account-form input, .acc-row input, .add-form input { font-size: 16px; }
+
+  /* --- one block --- */
+  .block-row { grid-template-columns: 58px 10px minmax(0, 1fr); gap: 9px; padding: 9px 10px; }
+  .block-row:nth-child(odd) { transform: none; }
   .block-when b { font-size: 13.5px; }
   .block-when i { font-size: 12.5px; }
-  .stepper input { width: 44px; }
-  .pin input { width: 78px; }
-  .add-form .fld { flex: 1 1 40%; }
-  .stat-num { font-size: 32px; }
+  /* the rail keeps its proportional look but stops driving the row height */
+  .block-rail { max-height: 88px; }
+  .block-title { font-size: 16px; }
+  .block-len { font-size: 15px; }
+
+  .block-ctrl { flex-direction: column; align-items: stretch; gap: 8px; }
+  .ctrl-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .stepper input { width: 52px; }
+  /* flex-basis 0 + a floor: the pin shares line 1 with the stepper when
+     there is room for a readable time field, and drops to its own full
+     width line when there isn't — instead of clipping the AM/PM off */
+  .pin { flex: 1 1 0; min-width: 104px; }
+  .pin input { width: 100%; min-width: 0; }
+  .dots { gap: 7px; }
+  .dot { width: 20px; height: 20px; }
+
+  /* --- routine rows --- */
+  .rt-row { border-left-width: 7px; padding: 10px 10px 12px; }
+  .daypick { gap: 5px; }
+  .daypick .chip { padding: 4px 8px; font-size: 12px; min-height: 34px; }
+  .daypick .chip.day { min-width: 40px; }
+
+  /* --- forms --- */
+  .day-tools { gap: 10px; }
+  .day-span { flex: 1 1 100%; font-size: 16px; padding-bottom: 0; }
+  .add-form { gap: 8px; }
+  .add-form input[type='text'] { flex: 1 1 100%; min-width: 0; }
+  .add-form .fld { flex: 1 1 0; min-width: 0; }
+  .fld input[type='date'], .fld input[type='time'], .fld input[type='number'] {
+    min-width: 0;
+    width: 100%;
+  }
+  .add-form .btn-accent { flex: 1 1 100%; }
+
+  /* --- review --- */
+  .stat-row { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .stat-num { font-size: 30px; }
+  .stat-card { padding: 13px 14px; }
+  .daybars { height: 150px; }
   .tstat { grid-template-columns: 1fr auto; }
   .tstat-bar { grid-column: 1 / -1; }
 
-  /* comfortable touch targets */
+  /* --- comfortable touch targets --- */
   .ctrl-btn, .icon-btn { min-width: 40px; min-height: 40px; }
   .chip, .chip-btn { min-height: 38px; }
-  .daypick .chip { min-height: 32px; }
+  .tickbox { width: 30px; height: 30px; }
+  .stepper button { padding: 8px 12px; }
+}
+
+/* Phones: the fixed time + rail columns leave the controls ~150px to
+   live in, which is not enough for a stepper, a pin, six colours and
+   four buttons. Below 520px the row becomes a full-width card — the
+   time moves to its own line and the rail becomes the left edge — so
+   the controls get the whole width and settle into two tidy rows. */
+
+@media (max-width: 520px) {
+  .block-row {
+    display: block;
+    border-left: 7px solid var(--blk, var(--ink-faint));
+    padding: 8px 10px 10px;
+  }
+  .block-row.done { border-left-color: var(--ink-faint); }
+  .block-rail { display: none; }
+
+  .block-when {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 5px;
+    padding: 0 0 3px;
+  }
+  .block-when i::before { content: '→ '; color: var(--ink-faint); }
+
+  .block-body { gap: 7px; }
+  .block-top { gap: 8px; }
+
+  /* line 2 carries six colours plus three buttons: sized so the group
+     always fits on one row rather than spilling onto a third */
+  .dots { gap: 5px; }
+  .dot { width: 17px; height: 17px; }
+  .icon-btn { min-width: 36px; min-height: 36px; padding: 4px 5px; font-size: 14px; }
+  /* a routine row carries a pause chip on that line too */
+  .rt-row .chip-btn { padding: 4px 9px; font-size: 12px; min-height: 34px; }
+}
+
+/* The tightest phones still in use (iPhone SE, 320px). */
+@media (max-width: 380px) {
+  .app { padding-left: 10px; padding-right: 10px; }
+  .panel { padding: 14px 10px; }
+  .block-row { grid-template-columns: 52px 8px minmax(0, 1fr); gap: 7px; padding: 8px 8px; }
+  .block-when b { font-size: 12.5px; }
+  .block-when i { font-size: 11.5px; }
+  .block-title { font-size: 15.5px; }
+  .dot { width: 15px; height: 15px; }
+  .dots { gap: 3px; }
+  .icon-btn { min-width: 30px; min-height: 32px; padding: 4px 3px; }
+  /* narrower buttons, wider field: "120" must not clip */
+  .stepper input { width: 52px; }
+  .stepper button { padding: 8px 8px; }
+  .tab { font-size: 10.5px; }
+  .datebar-mid { font-size: 15.5px; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+}
+
+/* Touch devices: hover transforms never fire, and a 1px hairline border
+   on a hi-dpi phone reads as a smudge — keep the drawn look crisp. */
+@media (hover: none) {
+  .block-row:hover, .stat-card:hover, .month:hover, .chip:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
+  .daybar:hover .daybar-track { transform: none; }
+  .icon-btn.tiny { opacity: 1; }
+}
+
+/* Tablets and small laptops: the bar runs out of room for the brand,
+   four tabs and the controls on one line. Rather than let the tabs wrap
+   up into the brand, give them a row of their own. */
+@media (min-width: 681px) and (max-width: 960px) {
+  .topbar { flex-wrap: wrap; row-gap: 10px; padding-bottom: 12px; }
+  .brand { order: 1; }
+  .ctrls { order: 2; margin-left: auto; }
+  .tabs { order: 3; flex-basis: 100%; justify-content: center; }
+}
+
+/* Short screens — a phone held sideways is 375px tall. A stacked header
+   would eat half of that before the schedule starts, so the bar goes
+   back to one line and the vertical rhythm tightens. */
+@media (max-width: 900px) and (max-height: 520px) {
+  .topbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: max(6px, env(safe-area-inset-top)) 2px 8px;
+    margin-bottom: 12px;
+  }
+  .brand { justify-content: flex-start; font-size: 17px; }
+  .brand-mark { width: 26px; height: 26px; }
+  .ctrls { justify-content: flex-end; }
+  .style-quick { margin: 0 0 6px; }
+  .style-btn { min-height: 36px; padding: 6px 14px; font-size: 14px; }
+  .hero { padding: 12px 14px 12px; }
+  .hero-num { font-size: clamp(22px, 4.4vw, 34px); }
+  .hero-kicker { font-size: 17px; margin-bottom: 0; }
+  .hero-line { font-size: 17px; }
+  .datebar { margin-bottom: 0; }
+  .tabs { padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
+  .tab { font-size: 10.5px; padding: 4px 2px; }
+  .content { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .foot { padding: 18px 0 6px; margin-bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- Native app display (safe areas / small screens) ---------- */
@@ -1545,6 +1704,7 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
   }
   .style-pop { max-width: calc(100vw - 40px); }
   .style-btn { min-height: 42px; padding: 9px 20px; font-size: 16px; }
+  .modal { max-height: calc(100dvh - 120px); }
 }
 
 /* ---------- Print: the day on paper ---------- */
