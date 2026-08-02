@@ -108,19 +108,34 @@ Past days with nothing saved stay empty rather than inventing a history you neve
 
 ## On a phone
 
-The desktop row puts the time, the rail and every control on one line. That does not
-survive a 320px screen, so below 520px the row re-forms as a full-width card: the times
-move to their own line, the coloured rail becomes the card's left edge, and the controls
-settle into two fixed rows — length and pin, then colours and actions. Nothing wraps by
-accident.
+A phone is not a narrow desktop. The desktop row carries the schedule *and* every control
+for editing it — a stepper, a time pin, six colours and four buttons. Shrinking that down
+gives you twenty-one tap targets per row and a list you can't read.
+
+So the phone gets its own interaction model: **the row shows the schedule, a sheet does the
+editing.** Each row is time, title, length and a tick — one glance, one tap. Everything
+else lives in a bottom sheet that slides up, dims the page behind it, and dismisses by
+backdrop tap, Escape, or being flicked downwards.
 
 <p align="center">
-  <img src="docs/mobile.png" width="330" alt="The timetable on a 390px phone" />
+  <img src="docs/mobile.png" width="720" alt="The phone list beside the editing sheet" />
 </p>
 
-Also handled: the tab bar docks to the bottom with safe-area padding, every text field is
-16px so iOS never zooms on focus, the bar collapses to one line in landscape, tablets get
-the tabs on their own row, and hover-only affordances are switched off on touch devices.
+The result is a block row of **71px instead of 243px**, and a day that scrolls in half the
+distance. Also handled the way a native app would:
+
+- every target meets the platform floor — 44pt iOS / 48dp Android — including the colour
+  swatches, which are 46px in the sheet rather than 15px in a row
+- duration presets (5m … 2h) so the number pad is optional
+- `-webkit-tap-highlight-color`, `touch-action: manipulation` and `user-select: none` on
+  controls: no grey flash, no 300ms delay, no text selected by a press that slid
+- `overscroll-behavior` so a bounce at the end of the list doesn't drag the page, and the
+  sheet's scroll never chains to the body behind it
+- 16px on every text field, because anything smaller makes iOS Safari zoom on focus
+- the tab bar docks to the bottom with safe-area padding; the header collapses to one line
+  in landscape; tablets get the tabs on their own row
+- hover affordances, tooltips and HTML5 drag are switched off on touch, where they either
+  do nothing or fire at the wrong moment — reordering moves into the sheet instead
 
 ---
 

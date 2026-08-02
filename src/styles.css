@@ -1481,15 +1481,395 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
 .panel.danger { border-color: var(--bad); }
 .panel.danger .panel-head h2 { color: var(--bad); }
 
-/* ---------- Mobile ----------
-   The timetable is the hard case: a block carries a tick, a title, a
-   length, a stepper, a pin, six colours and four buttons. On a wide
-   screen they sit on one line; below 680px `.ctrl-line` stops being
-   display:contents and splits them into two deliberate rows instead of
-   letting flex-wrap scatter them.
-   ------------------------------------------------------------------ */
+/* ============================================================
+   PHONE & TABLET
+   The phone is not a narrow desktop. A desktop row carries the
+   schedule *and* every control for editing it; a phone row shows
+   the schedule and opens a sheet for the rest. Targets follow the
+   platform guidance (44pt iOS / 48dp Android) rather than whatever
+   the mouse cursor could manage.
+   ============================================================ */
 
-.ctrl-line { display: contents; }
+/* ---------- Touch hygiene (applies everywhere) ---------- */
+
+html { -webkit-text-size-adjust: 100%; }
+
+/* no grey flash on tap, no 300ms wait, no accidental text selection
+   when a press slides a few pixels */
+button,
+.tab, .chip, .chip-btn, .dot, .tickbox, .row-open,
+.sh-preset, .sh-colour, .sh-action, .add-fab, .sheet-x {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* a bounce at the end of the list should not drag the page behind it */
+body { overscroll-behavior-y: none; }
+
+/* pressed states, since :hover never fires on a finger */
+@media (hover: none) {
+  .row-open:active { background: var(--cream); }
+  .tab:active, .chip:active, .chip-btn:active { transform: scale(0.97); }
+  .btn-accent:active, .add-fab:active, .sh-done:active { transform: scale(0.98); }
+  .sh-action:active { background: var(--cream); }
+  .tickbox:active { transform: scale(0.92); }
+}
+
+/* ---------- A row on a phone ---------- */
+
+.block-row.phone,
+.rt-row.phone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  padding: 8px 8px 8px 6px;
+  border-left: 7px solid var(--blk, var(--ink-faint));
+  transform: none;
+}
+.rt-row.phone { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
+.block-row.phone.done { border-left-color: var(--ink-faint); }
+
+.block-row.phone .tickbox {
+  width: 42px;
+  height: 42px;
+  font-size: 19px;
+  border-radius: 11px 13px 10px 12px;
+}
+
+/* the whole row is the target that opens the sheet */
+.row-open {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  width: 100%;
+  min-height: 52px;
+  padding: 5px 4px;
+  cursor: pointer;
+  text-align: start;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 1px;
+  transition: background-color 0.15s;
+}
+.row-when,
+.row-title,
+.row-sub { grid-column: 1; min-width: 0; }
+
+.row-when {
+  font-family: var(--display);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row-when i { font-style: normal; color: var(--ink-faint); padding: 0 1px; }
+.row-flag { font-style: normal; color: var(--bad); font-weight: 700; }
+
+.row-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.block-row.phone.done .row-title { text-decoration: line-through; color: var(--ink-dim); }
+
+.row-sub {
+  font-family: var(--script);
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+.row-meta {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.row-len {
+  font-family: var(--script);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+.row-chev { font-size: 20px; color: var(--ink-faint); line-height: 1; }
+
+/* the one primary action on the screen */
+.add-fab {
+  appearance: none;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 16px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--on-sand);
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 17px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s;
+}
+.add-fab span { font-size: 20px; line-height: 1; }
+
+/* ---------- Bottom sheet ---------- */
+
+.sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  animation: sheet-fade 0.2s ease both;
+}
+.sheet-wrap.closing { animation: sheet-fade 0.22s ease reverse both; }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.sheet {
+  width: min(560px, 100%);
+  max-height: min(88dvh, 780px);
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 24px 26px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sheet-wrap.closing .sheet { transform: translateY(100%); animation: none; }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* the drag-to-dismiss area: grabber plus the title block */
+.sheet-grip-zone {
+  padding: 9px 16px 6px;
+  touch-action: none;
+  cursor: grab;
+  flex: none;
+}
+.sheet-grip {
+  display: block;
+  width: 46px;
+  height: 5px;
+  margin: 0 auto 10px;
+  border-radius: 99px;
+  background: var(--ink-faint);
+}
+.sheet-head { display: flex; align-items: flex-start; gap: 12px; }
+.sheet-titles { flex: 1; min-width: 0; }
+.sheet-titles b {
+  display: block;
+  font-family: var(--display);
+  font-size: 18px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.sheet-titles span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--script);
+  font-size: 15px;
+  color: var(--ink-dim);
+}
+.sheet-x {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 11px 13px 10px 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sheet-foot {
+  flex: none;
+  padding: 12px 16px 14px;
+  border-top: 2px dashed var(--ink-faint);
+  background: var(--card);
+}
+
+/* ---------- Sheet fields ---------- */
+
+.sh-field { display: flex; flex-direction: column; gap: 9px; }
+.sh-label {
+  font-family: var(--script);
+  font-weight: 700;
+  font-size: 15.5px;
+  color: var(--ink-dim);
+}
+.sh-hint { font-size: 13.5px; color: var(--ink-faint); font-family: var(--hand); }
+
+.sh-input {
+  width: 100%;
+  min-height: 50px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: var(--wob-sm);
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 16.5px;
+  padding: 10px 13px;
+}
+.sh-input:focus { outline: none; border-color: var(--blue); }
+.sh-input.time { max-width: 190px; }
+
+.sh-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sh-clear {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--wob-sm);
+  background: var(--card);
+  color: var(--ink-dim);
+  font-family: var(--hand);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.sh-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.sh-preset {
+  min-width: 58px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--wob-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 15.5px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.sh-preset.on { background: var(--sand); color: var(--on-sand); font-weight: 700; }
+
+.sh-stepper {
+  display: flex;
+  align-items: stretch;
+  align-self: flex-start;
+  border: 2px solid var(--ink);
+  border-radius: var(--wob-sm);
+  overflow: hidden;
+  background: var(--card);
+}
+.sh-stepper button {
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 22px;
+  line-height: 1;
+  min-width: 52px;
+  min-height: 50px;
+  cursor: pointer;
+}
+.sh-stepper input {
+  width: 78px;
+  border: 0;
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 17px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sh-stepper input:focus { outline: none; background: var(--cream); }
+
+.sh-colours { display: flex; flex-wrap: wrap; gap: 12px; }
+.sh-colour {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 2.5px solid var(--ink);
+  border-radius: 13px 15px 12px 14px;
+  background: var(--card);
+  cursor: pointer;
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+.sh-colour.d-sand { background: var(--sand); }
+.sh-colour.d-accent { background: var(--accent); }
+.sh-colour.d-blue { background: var(--blue); }
+.sh-colour.d-pink { background: var(--pink); }
+.sh-colour.d-good { background: var(--good); }
+.sh-colour.on { transform: scale(1.06); box-shadow: 0 0 0 3px var(--ink); }
+
+.sh-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--ink-faint);
+}
+.sh-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 16.5px;
+  text-align: start;
+  cursor: pointer;
+}
+.sh-action-icon { width: 26px; text-align: center; flex: none; }
+.sh-action.danger { color: var(--bad); }
+.sh-action:disabled { opacity: 0.38; cursor: default; }
+
+.sh-done {
+  width: 100%;
+  min-height: 52px;
+  font-size: 17px;
+  transform: none;
+}
+.sh-done:disabled { opacity: 0.45; }
+.sh-done:hover { transform: none; }
+
+/* ---------- Phone layout ---------- */
 
 @media (max-width: 680px) {
   .app { padding-left: 14px; padding-right: 14px; }
@@ -1497,6 +1877,8 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
   .topbar { position: static; flex-direction: column; align-items: stretch; gap: 12px; }
   .brand { justify-content: center; font-size: 19px; }
   .ctrls { justify-content: center; }
+  /* theme and font live in You on a phone */
+  .style-quick { display: none; }
 
   .tabs {
     position: fixed;
@@ -1505,145 +1887,80 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
     bottom: 0;
     z-index: 50;
     justify-content: space-around;
+    align-items: stretch;
     gap: 4px;
     background: var(--paper);
     border-top: 3px dashed var(--ink);
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     flex-wrap: nowrap;
   }
-  .tab { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 11.5px; min-width: 0; }
-  .tab-icon { font-size: 16px; }
+  .tab {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    min-height: 52px;
+    font-size: 11.5px;
+    min-width: 0;
+    box-shadow: none;
+  }
+  .tab-icon { font-size: 17px; }
   .tab:nth-child(odd), .tab:nth-child(even) { transform: none; }
-  .tab.active { transform: scale(1.04); }
+  .tab.active { transform: none; box-shadow: var(--shadow-sm); }
 
   .hero { padding: 22px 14px 20px; }
   .panel { padding: 16px 12px; }
   .datebar { gap: 8px; }
   .datebar-mid { font-size: 17px; gap: 8px; }
+  .nav-day { min-width: 46px; font-size: 19px; }
 
-  /* every control that can be typed into gets 16px: anything smaller
-     makes iOS Safari zoom the page the moment it is focused */
+  /* 16px on anything typed into: smaller makes iOS zoom the page */
   input, select, textarea { font-size: 16px; }
-  .stepper input, .pin input, .fld input, .date-in,
-  .account-form input, .acc-row input, .add-form input { font-size: 16px; }
+  .fld input, .date-in, .account-form input, .acc-row input, .add-form input { font-size: 16px; }
 
-  /* --- one block --- */
-  .block-row { grid-template-columns: 58px 10px minmax(0, 1fr); gap: 9px; padding: 9px 10px; }
-  .block-row:nth-child(odd) { transform: none; }
-  .block-when b { font-size: 13.5px; }
-  .block-when i { font-size: 12.5px; }
-  /* the rail keeps its proportional look but stops driving the row height */
-  .block-rail { max-height: 88px; }
-  .block-title { font-size: 16px; }
-  .block-len { font-size: 15px; }
+  .timeline { gap: 8px; }
 
-  .block-ctrl { flex-direction: column; align-items: stretch; gap: 8px; }
-  .ctrl-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .stepper input { width: 52px; }
-  /* flex-basis 0 + a floor: the pin shares line 1 with the stepper when
-     there is room for a readable time field, and drops to its own full
-     width line when there isn't — instead of clipping the AM/PM off */
-  .pin { flex: 1 1 0; min-width: 104px; }
-  .pin input { width: 100%; min-width: 0; }
-  .dots { gap: 7px; }
-  .dot { width: 20px; height: 20px; }
-
-  /* --- routine rows --- */
-  .rt-row { border-left-width: 7px; padding: 10px 10px 12px; }
-  .daypick { gap: 5px; }
-  .daypick .chip { padding: 4px 8px; font-size: 12px; min-height: 34px; }
-  .daypick .chip.day { min-width: 40px; }
-
-  /* --- forms --- */
+  /* --- forms that remain on phones --- */
   .day-tools { gap: 10px; }
   .day-span { flex: 1 1 100%; font-size: 16px; padding-bottom: 0; }
-  .add-form { gap: 8px; }
-  .add-form input[type='text'] { flex: 1 1 100%; min-width: 0; }
-  .add-form .fld { flex: 1 1 0; min-width: 0; }
   .fld input[type='date'], .fld input[type='time'], .fld input[type='number'] {
     min-width: 0;
     width: 100%;
+    min-height: 46px;
   }
-  .add-form .btn-accent { flex: 1 1 100%; }
 
   /* --- review --- */
   .stat-row { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
   .stat-num { font-size: 30px; }
   .stat-card { padding: 13px 14px; }
   .daybars { height: 150px; }
+  .daybar { min-width: 26px; }
   .tstat { grid-template-columns: 1fr auto; }
   .tstat-bar { grid-column: 1 / -1; }
 
-  /* --- comfortable touch targets --- */
-  .ctrl-btn, .icon-btn { min-width: 40px; min-height: 40px; }
-  .chip, .chip-btn { min-height: 38px; }
-  .tickbox { width: 30px; height: 30px; }
-  .stepper button { padding: 8px 12px; }
-}
-
-/* Phones: the fixed time + rail columns leave the controls ~150px to
-   live in, which is not enough for a stepper, a pin, six colours and
-   four buttons. Below 520px the row becomes a full-width card — the
-   time moves to its own line and the rail becomes the left edge — so
-   the controls get the whole width and settle into two tidy rows. */
-
-@media (max-width: 520px) {
-  .block-row {
-    display: block;
-    border-left: 7px solid var(--blk, var(--ink-faint));
-    padding: 8px 10px 10px;
-  }
-  .block-row.done { border-left-color: var(--ink-faint); }
-  .block-rail { display: none; }
-
-  .block-when {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 5px;
-    padding: 0 0 3px;
-  }
-  .block-when i::before { content: '→ '; color: var(--ink-faint); }
-
-  .block-body { gap: 7px; }
-  .block-top { gap: 8px; }
-
-  /* line 2 carries six colours plus three buttons: sized so the group
-     always fits on one row rather than spilling onto a third */
-  .dots { gap: 5px; }
-  .dot { width: 17px; height: 17px; }
-  .icon-btn { min-width: 36px; min-height: 36px; padding: 4px 5px; font-size: 14px; }
-  /* a routine row carries a pause chip on that line too */
-  .rt-row .chip-btn { padding: 4px 9px; font-size: 12px; min-height: 34px; }
+  /* --- targets --- */
+  .ctrl-btn { min-width: 44px; min-height: 44px; }
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  .chip, .chip-btn { min-height: 44px; }
+  .daypick .chip { min-height: 40px; padding: 6px 12px; font-size: 13.5px; }
+  .daypick .chip.day { min-width: 46px; }
 }
 
 /* The tightest phones still in use (iPhone SE, 320px). */
 @media (max-width: 380px) {
   .app { padding-left: 10px; padding-right: 10px; }
   .panel { padding: 14px 10px; }
-  .block-row { grid-template-columns: 52px 8px minmax(0, 1fr); gap: 7px; padding: 8px 8px; }
-  .block-when b { font-size: 12.5px; }
-  .block-when i { font-size: 11.5px; }
-  .block-title { font-size: 15.5px; }
-  .dot { width: 15px; height: 15px; }
-  .dots { gap: 3px; }
-  .icon-btn { min-width: 30px; min-height: 32px; padding: 4px 3px; }
-  /* narrower buttons, wider field: "120" must not clip */
-  .stepper input { width: 52px; }
-  .stepper button { padding: 8px 8px; }
+  .block-row.phone { gap: 8px; min-height: 62px; }
+  .block-row.phone .tickbox { width: 40px; height: 40px; }
+  .row-title { font-size: 16px; }
+  .row-when { font-size: 12px; }
   .tab { font-size: 10.5px; }
   .datebar-mid { font-size: 15.5px; }
   .stat-row { grid-template-columns: 1fr 1fr; }
-}
-
-/* Touch devices: hover transforms never fire, and a 1px hairline border
-   on a hi-dpi phone reads as a smudge — keep the drawn look crisp. */
-@media (hover: none) {
-  .block-row:hover, .stat-card:hover, .month:hover, .chip:hover {
-    transform: none;
-    box-shadow: var(--shadow-sm);
-  }
-  .daybar:hover .daybar-track { transform: none; }
-  .icon-btn.tiny { opacity: 1; }
+  .sheet-body { padding: 8px 12px 16px; }
+  .sh-colour { width: 42px; height: 42px; }
+  .sh-preset { min-width: 52px; }
 }
 
 /* Tablets and small laptops: the bar runs out of room for the brand,
@@ -1671,17 +1988,16 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
   .brand { justify-content: flex-start; font-size: 17px; }
   .brand-mark { width: 26px; height: 26px; }
   .ctrls { justify-content: flex-end; }
-  .style-quick { margin: 0 0 6px; }
-  .style-btn { min-height: 36px; padding: 6px 14px; font-size: 14px; }
   .hero { padding: 12px 14px 12px; }
   .hero-num { font-size: clamp(22px, 4.4vw, 34px); }
   .hero-kicker { font-size: 17px; margin-bottom: 0; }
   .hero-line { font-size: 17px; }
   .datebar { margin-bottom: 0; }
-  .tabs { padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
-  .tab { font-size: 10.5px; padding: 4px 2px; }
-  .content { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
-  .foot { padding: 18px 0 6px; margin-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .tabs { padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); }
+  .tab { font-size: 10.5px; padding: 4px 2px; min-height: 44px; }
+  .content { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .foot { padding: 18px 0 6px; margin-bottom: calc(52px + env(safe-area-inset-bottom)); }
+  .sheet { max-height: 94dvh; }
 }
 
 /* ---------- Native app display (safe areas / small screens) ---------- */
@@ -1693,17 +2009,15 @@ body, .panel, .hero, .stat-card, .month, .widget, .tab, .tick, .cell, .qcell {
     padding-left: max(14px, env(safe-area-inset-left));
     padding-right: max(14px, env(safe-area-inset-right));
   }
-  .content { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .foot { margin-bottom: calc(64px + env(safe-area-inset-bottom)); }
-  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); }
+  .content { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .foot { margin-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); }
   .update-card {
     left: 16px;
     right: 16px;
     width: auto;
-    bottom: calc(84px + env(safe-area-inset-bottom));
+    bottom: calc(80px + env(safe-area-inset-bottom));
   }
-  .style-pop { max-width: calc(100vw - 40px); }
-  .style-btn { min-height: 42px; padding: 9px 20px; font-size: 16px; }
   .modal { max-height: calc(100dvh - 120px); }
 }
 

@@ -4,6 +4,8 @@ import {
   fmtTime, isDerived, layout, longDate, moveBlock, nextIndex, nowMinutes, planFor, putDay,
   resetDay, routineBlocks, shiftDate, shortDuration, summarize, todayStr, uid,
 } from '../lib'
+import { PHONE, TOUCH, useMediaQuery } from '../useMedia'
+import Sheet, { SheetAction, SheetField } from '../Sheet'
 
 interface Props {
   state: AppState
@@ -16,7 +18,12 @@ interface Props {
  *  block never pushes the rest of the day off the screen. */
 const railHeight = (min: number) => Math.min(190, Math.max(54, Math.round(min * 0.85)))
 
+/** The lengths people actually reach for, so a phone rarely needs the keypad. */
+const PRESETS = [5, 10, 15, 20, 30, 45, 60, 90, 120]
+
 export default function Day({ state, setState, date, setDate }: Props) {
+  const phone = useMediaQuery(PHONE)
+  const touch = useMediaQuery(TOUCH)
   const plan = planFor(state, date)
   const slots = useMemo(() => layout(plan), [plan])
   const sum = summarize(slots, plan)
@@ -31,6 +38,10 @@ export default function Day({ state, setState, date, setDate }: Props) {
     return () => clearInterval(iv)
   }, [])
 
+  // on a phone, editing happens in a sheet rather than in the row
+  const [editId, setEditId] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+
   const cur = isToday ? currentIndex(slots, now) : -1
   const next = isToday ? nextIndex(slots, now) : -1
 
@@ -41,6 +52,16 @@ export default function Day({ state, setState, date, setDate }: Props) {
 
   const patch = (id: string, changes: Partial<Block>) =>
     edit((bs) => bs.map((b) => (b.id === id ? { ...b, ...changes } : b)))
+
+  const remove = (id: string) => {
+    edit((bs) => bs.filter((b) => b.id !== id))
+    setEditId(null)
+  }
+
+  const move = (from: number, to: number) => edit((bs) => moveBlock(bs, from, to))
+
+  const editIndex = slots.findIndex((s) => s.block.id === editId)
+  const editSlot = editIndex >= 0 ? slots[editIndex] : null
 
   return (
     <div className="section">
@@ -127,16 +148,83 @@ export default function Day({ state, setState, date, setDate }: Props) {
           cur={cur}
           now={now}
           isToday={isToday}
+          phone={phone}
+          touch={touch}
           onPatch={patch}
-          onMove={(from, to) => edit((bs) => moveBlock(bs, from, to))}
-          onDelete={(id) => edit((bs) => bs.filter((b) => b.id !== id))}
+          onMove={move}
+          onDelete={remove}
+          onOpen={setEditId}
         />
 
-        <AddBlock
-          lastEnd={sum.to}
-          onAdd={(b) => edit((bs) => [...bs, b])}
-        />
+        {/* the phone gets one primary action instead of a row of fields */}
+        {phone ? (
+          <button className="add-fab" onClick={() => setAdding(true)}>
+            <span aria-hidden>＋</span> New task
+          </button>
+        ) : (
+          <AddBlock lastEnd={sum.to} onAdd={(b) => edit((bs) => [...bs, b])} />
+        )}
       </section>
+
+      {/* --- phone editing surfaces --- */}
+      <Sheet
+        open={!!editSlot}
+        title={editSlot?.block.title || 'Task'}
+        subtitle={editSlot ? `${fmtTime(editSlot.start)} → ${fmtTime(editSlot.end)}` : undefined}
+        onClose={() => setEditId(null)}
+        footer={
+          editSlot && (
+            <button className="btn-accent sh-done" onClick={() => setEditId(null)}>
+              Done
+            </button>
+          )
+        }
+      >
+        {editSlot && (
+          <BlockForm
+            block={editSlot.block}
+            clash={editSlot.clash}
+            onChange={(c) => patch(editSlot.block.id, c)}
+            actions={
+              <>
+                <SheetAction
+                  icon={editSlot.block.done ? '↺' : '✓'}
+                  label={editSlot.block.done ? 'Mark as not done' : 'Mark as done'}
+                  onClick={() => patch(editSlot.block.id, { done: !editSlot.block.done })}
+                />
+                <SheetAction
+                  icon="▲"
+                  label="Move earlier"
+                  disabled={editIndex <= 0}
+                  onClick={() => move(editIndex, editIndex - 1)}
+                />
+                <SheetAction
+                  icon="▼"
+                  label="Move later"
+                  disabled={editIndex >= slots.length - 1}
+                  onClick={() => move(editIndex, editIndex + 1)}
+                />
+                <SheetAction
+                  icon="✕"
+                  label="Delete this task"
+                  danger
+                  onClick={() => remove(editSlot.block.id)}
+                />
+              </>
+            }
+          />
+        )}
+      </Sheet>
+
+      <AddSheet
+        open={adding}
+        startsAt={sum.to}
+        onClose={() => setAdding(false)}
+        onAdd={(b) => {
+          edit((bs) => [...bs, b])
+          setAdding(false)
+        }}
+      />
     </div>
   )
 }
@@ -147,7 +235,7 @@ function DateBar({ date, setDate }: { date: string; setDate: (d: string) => void
   const today = todayStr()
   return (
     <div className="datebar">
-      <button className="chip-btn" onClick={() => setDate(shiftDate(date, -1))} aria-label="Previous day">
+      <button className="chip-btn nav-day" onClick={() => setDate(shiftDate(date, -1))} aria-label="Previous day">
         ‹
       </button>
       <div className="datebar-mid">
@@ -160,7 +248,7 @@ function DateBar({ date, setDate }: { date: string; setDate: (d: string) => void
           aria-label="Pick a date"
         />
       </div>
-      <button className="chip-btn" onClick={() => setDate(shiftDate(date, 1))} aria-label="Next day">
+      <button className="chip-btn nav-day" onClick={() => setDate(shiftDate(date, 1))} aria-label="Next day">
         ›
       </button>
       {date !== today && (
@@ -248,14 +336,17 @@ function Now({ slots, cur, next, now, isToday, date }: {
 
 /* ---------- the timetable ---------- */
 
-function Timeline({ slots, cur, now, isToday, onPatch, onMove, onDelete }: {
+function Timeline({ slots, cur, now, isToday, phone, touch, onPatch, onMove, onDelete, onOpen }: {
   slots: Slot[]
   cur: number
   now: number
   isToday: boolean
+  phone: boolean
+  touch: boolean
   onPatch: (id: string, changes: Partial<Block>) => void
   onMove: (from: number, to: number) => void
   onDelete: (id: string) => void
+  onOpen: (id: string) => void
 }) {
   const dragFrom = useRef<number | null>(null)
   const [over, setOver] = useState<number | null>(null)
@@ -270,8 +361,9 @@ function Timeline({ slots, cur, now, isToday, onPatch, onMove, onDelete }: {
         const b = s.block
         const past = isToday && now >= s.end
         const live = i === cur
-        // the "now" line sits in the gap it is standing in
         const showNowLine = isToday && cur < 0 && now < s.start && (i === 0 || now >= slots[i - 1].end)
+        const cls = `block-row c-${b.color ?? 'plain'} ${live ? 'live' : ''} ${past ? 'past' : ''} ${b.done ? 'done' : ''} ${s.clash ? 'clash' : ''} ${over === i ? 'over' : ''}`
+
         return (
           <li key={b.id}>
             {s.gap > 0 && (
@@ -286,116 +378,142 @@ function Timeline({ slots, cur, now, isToday, onPatch, onMove, onDelete }: {
                 <span className="now-dot" /> now · {fmtTime(now)}
               </div>
             )}
-            <div
-              className={`block-row c-${b.color ?? 'plain'} ${live ? 'live' : ''} ${past ? 'past' : ''} ${b.done ? 'done' : ''} ${s.clash ? 'clash' : ''} ${over === i ? 'over' : ''}`}
-              draggable
-              onDragStart={() => (dragFrom.current = i)}
-              onDragOver={(e) => {
-                e.preventDefault()
-                setOver(i)
-              }}
-              onDragLeave={() => setOver((o) => (o === i ? null : o))}
-              onDrop={(e) => {
-                e.preventDefault()
-                if (dragFrom.current !== null) onMove(dragFrom.current, i)
-                dragFrom.current = null
-                setOver(null)
-              }}
-              onDragEnd={() => {
-                dragFrom.current = null
-                setOver(null)
-              }}
-            >
-              <div className="block-when">
-                <b>{fmtTime(s.start)}</b>
-                <i>{fmtTime(s.end)}</i>
-              </div>
 
-              <div className="block-rail" style={{ height: railHeight(b.min) }}>
-                <span className="rail-cap" />
-                {live && (
-                  <span
-                    className="rail-now"
-                    style={{ top: `${((now - s.start) / Math.max(1, s.end - s.start)) * 100}%` }}
-                  />
-                )}
+            {phone ? (
+              /* A phone row shows the schedule and nothing else. Ticking
+                 stays inline because it is the one thing done at a glance;
+                 everything else opens the sheet. */
+              <div className={`${cls} phone`}>
+                <button
+                  className={`tickbox ${b.done ? 'on' : ''}`}
+                  onClick={() => onPatch(b.id, { done: !b.done })}
+                  aria-pressed={!!b.done}
+                  aria-label={b.done ? `Mark ${b.title} as not done` : `Mark ${b.title} as done`}
+                >
+                  {b.done ? '✓' : ''}
+                </button>
+                <button className="row-open" onClick={() => onOpen(b.id)}>
+                  <span className="row-when">
+                    {fmtTime(s.start)} <i>→</i> {fmtTime(s.end)}
+                    {s.clash && <em className="row-flag"> ⚠</em>}
+                  </span>
+                  <span className="row-title">{b.title || 'Untitled'}</span>
+                  <span className="row-meta">
+                    <span className="row-len">{shortDuration(b.min)}</span>
+                    <span className="row-chev" aria-hidden>›</span>
+                  </span>
+                </button>
               </div>
-
-              <div className="block-body">
-                <div className="block-top">
-                  <button
-                    className={`tickbox ${b.done ? 'on' : ''}`}
-                    onClick={() => onPatch(b.id, { done: !b.done })}
-                    aria-pressed={!!b.done}
-                    aria-label={b.done ? 'Mark as not done' : 'Mark as done'}
-                  >
-                    {b.done ? '✓' : ''}
-                  </button>
-                  <input
-                    className="block-title"
-                    value={b.title}
-                    placeholder="what is it?"
-                    onChange={(e) => onPatch(b.id, { title: e.target.value })}
-                  />
-                  <span className="block-len">{shortDuration(b.min)}</span>
+            ) : (
+              <div
+                className={cls}
+                draggable={!touch}
+                onDragStart={() => (dragFrom.current = i)}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  setOver(i)
+                }}
+                onDragLeave={() => setOver((o) => (o === i ? null : o))}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  if (dragFrom.current !== null) onMove(dragFrom.current, i)
+                  dragFrom.current = null
+                  setOver(null)
+                }}
+                onDragEnd={() => {
+                  dragFrom.current = null
+                  setOver(null)
+                }}
+              >
+                <div className="block-when">
+                  <b>{fmtTime(s.start)}</b>
+                  <i>{fmtTime(s.end)}</i>
                 </div>
 
-                {/* two deliberate lines: on a wide screen `.ctrl-line` is
-                    display:contents, so all of this sits on one row */}
-                <div className="block-ctrl">
-                  <div className="ctrl-line">
-                    <div className="stepper" role="group" aria-label="Length">
-                      <button onClick={() => onPatch(b.id, { min: clampMin(b.min - 5) })} aria-label="5 minutes shorter">−</button>
-                      <input
-                        type="number"
-                        min={1}
-                        max={1440}
-                        step={1}
-                        value={b.min}
-                        onChange={(e) => onPatch(b.id, { min: clampMin(Number(e.target.value)) })}
-                        aria-label="Minutes"
-                      />
-                      <button onClick={() => onPatch(b.id, { min: clampMin(b.min + 5) })} aria-label="5 minutes longer">+</button>
-                    </div>
+                <div className="block-rail" style={{ height: railHeight(b.min) }}>
+                  <span className="rail-cap" />
+                  {live && (
+                    <span
+                      className="rail-now"
+                      style={{ top: `${((now - s.start) / Math.max(1, s.end - s.start)) * 100}%` }}
+                    />
+                  )}
+                </div>
 
-                    <label className="pin" data-tip="Pin this to a clock time (leave empty to follow the block above)">
-                      <span aria-hidden>📌</span>
-                      <input
-                        type="time"
-                        value={b.at ?? ''}
-                        onChange={(e) => onPatch(b.id, { at: e.target.value || undefined })}
-                        aria-label="Pin to a start time"
-                      />
-                    </label>
+                <div className="block-body">
+                  <div className="block-top">
+                    <button
+                      className={`tickbox ${b.done ? 'on' : ''}`}
+                      onClick={() => onPatch(b.id, { done: !b.done })}
+                      aria-pressed={!!b.done}
+                      aria-label={b.done ? 'Mark as not done' : 'Mark as done'}
+                    >
+                      {b.done ? '✓' : ''}
+                    </button>
+                    <input
+                      className="block-title"
+                      value={b.title}
+                      placeholder="what is it?"
+                      onChange={(e) => onPatch(b.id, { title: e.target.value })}
+                    />
+                    <span className="block-len">{shortDuration(b.min)}</span>
                   </div>
 
-                  <div className="ctrl-line">
-                    <div className="dots" role="group" aria-label="Colour">
-                      {COLORS.map((c) => (
-                        <button
-                          key={c.id}
-                          className={`dot d-${c.id} ${(b.color ?? 'plain') === c.id ? 'on' : ''}`}
-                          title={c.label}
-                          onClick={() => onPatch(b.id, { color: c.id as ColorId })}
+                  <div className="block-ctrl">
+                    <div className="ctrl-line">
+                      <div className="stepper" role="group" aria-label="Length">
+                        <button onClick={() => onPatch(b.id, { min: clampMin(b.min - 5) })} aria-label="5 minutes shorter">−</button>
+                        <input
+                          type="number"
+                          min={1}
+                          max={1440}
+                          step={1}
+                          value={b.min}
+                          onChange={(e) => onPatch(b.id, { min: clampMin(Number(e.target.value)) })}
+                          aria-label="Minutes"
                         />
-                      ))}
+                        <button onClick={() => onPatch(b.id, { min: clampMin(b.min + 5) })} aria-label="5 minutes longer">+</button>
+                      </div>
+
+                      <label className="pin" data-tip="Pin this to a clock time (leave empty to follow the block above)">
+                        <span aria-hidden>📌</span>
+                        <input
+                          type="time"
+                          value={b.at ?? ''}
+                          onChange={(e) => onPatch(b.id, { at: e.target.value || undefined })}
+                          aria-label="Pin to a start time"
+                        />
+                      </label>
                     </div>
 
-                    <span className="spacer" />
+                    <div className="ctrl-line">
+                      <div className="dots" role="group" aria-label="Colour">
+                        {COLORS.map((c) => (
+                          <button
+                            key={c.id}
+                            className={`dot d-${c.id} ${(b.color ?? 'plain') === c.id ? 'on' : ''}`}
+                            title={c.label}
+                            onClick={() => onPatch(b.id, { color: c.id as ColorId })}
+                          />
+                        ))}
+                      </div>
 
-                    <button className="icon-btn" onClick={() => onMove(i, i - 1)} disabled={i === 0} aria-label="Move up">▲</button>
-                    <button className="icon-btn" onClick={() => onMove(i, i + 1)} disabled={i === slots.length - 1} aria-label="Move down">▼</button>
-                    <button className="icon-btn" onClick={() => onDelete(b.id)} aria-label="Delete">✕</button>
+                      <span className="spacer" />
+
+                      <button className="icon-btn" onClick={() => onMove(i, i - 1)} disabled={i === 0} aria-label="Move up">▲</button>
+                      <button className="icon-btn" onClick={() => onMove(i, i + 1)} disabled={i === slots.length - 1} aria-label="Move down">▼</button>
+                      <button className="icon-btn" onClick={() => onDelete(b.id)} aria-label="Delete">✕</button>
+                    </div>
                   </div>
-                </div>
 
-                {s.clash && (
-                  <p className="clash-note">
-                    ⚠ pinned to {fmtTime(s.start)}, before the block above finishes
-                  </p>
-                )}
+                  {s.clash && (
+                    <p className="clash-note">
+                      ⚠ pinned to {fmtTime(s.start)}, before the block above finishes
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </li>
         )
       })}
@@ -410,7 +528,133 @@ function Timeline({ slots, cur, now, isToday, onPatch, onMove, onDelete }: {
   )
 }
 
+/* ---------- the sheet's form, shared by edit and add ---------- */
+
+function BlockForm({ block, clash, onChange, actions }: {
+  block: Block
+  clash?: boolean
+  onChange: (c: Partial<Block>) => void
+  actions?: React.ReactNode
+}) {
+  return (
+    <>
+      <SheetField label="Task">
+        <input
+          className="sh-input"
+          data-autofocus
+          value={block.title}
+          placeholder="what is it?"
+          onChange={(e) => onChange({ title: e.target.value })}
+        />
+      </SheetField>
+
+      <SheetField label="How long" hint={fmtDuration(block.min)}>
+        <div className="sh-presets">
+          {PRESETS.map((m) => (
+            <button
+              key={m}
+              className={`sh-preset ${block.min === m ? 'on' : ''}`}
+              onClick={() => onChange({ min: m })}
+            >
+              {m < 60 ? `${m}m` : m % 60 === 0 ? `${m / 60}h` : `${Math.floor(m / 60)}h${m % 60}`}
+            </button>
+          ))}
+        </div>
+        <div className="sh-stepper">
+          <button onClick={() => onChange({ min: clampMin(block.min - 5) })} aria-label="5 minutes shorter">−</button>
+          <input
+            type="number"
+            min={1}
+            max={1440}
+            step={1}
+            value={block.min}
+            onChange={(e) => onChange({ min: clampMin(Number(e.target.value)) })}
+            aria-label="Minutes"
+          />
+          <button onClick={() => onChange({ min: clampMin(block.min + 5) })} aria-label="5 minutes longer">+</button>
+        </div>
+      </SheetField>
+
+      <SheetField
+        label="Starts at"
+        hint={
+          clash
+            ? '⚠ this lands before the task above it finishes'
+            : block.at
+              ? 'pinned to the clock'
+              : 'follows the task above it'
+        }
+      >
+        <div className="sh-row">
+          <input
+            className="sh-input time"
+            type="time"
+            value={block.at ?? ''}
+            onChange={(e) => onChange({ at: e.target.value || undefined })}
+            aria-label="Pin to a start time"
+          />
+          {block.at && (
+            <button className="sh-clear" onClick={() => onChange({ at: undefined })}>
+              unpin
+            </button>
+          )}
+        </div>
+      </SheetField>
+
+      <SheetField label="Colour">
+        <div className="sh-colours" role="group" aria-label="Colour">
+          {COLORS.map((c) => (
+            <button
+              key={c.id}
+              className={`sh-colour d-${c.id} ${(block.color ?? 'plain') === c.id ? 'on' : ''}`}
+              aria-label={c.label}
+              aria-pressed={(block.color ?? 'plain') === c.id}
+              onClick={() => onChange({ color: c.id as ColorId })}
+            />
+          ))}
+        </div>
+      </SheetField>
+
+      {actions && <div className="sh-actions">{actions}</div>}
+    </>
+  )
+}
+
 /* ---------- adding one ---------- */
+
+function AddSheet({ open, startsAt, onClose, onAdd }: {
+  open: boolean
+  startsAt: number
+  onClose: () => void
+  onAdd: (b: Block) => void
+}) {
+  const [draft, setDraft] = useState<Block>(() => ({ id: uid(), title: '', min: 30 }))
+
+  // a fresh blank whenever the sheet is opened again
+  useEffect(() => {
+    if (open) setDraft({ id: uid(), title: '', min: 30 })
+  }, [open])
+
+  return (
+    <Sheet
+      open={open}
+      title="New task"
+      subtitle={draft.at ? `pinned to ${draft.at}` : `starts at ${fmtTime(startsAt)}`}
+      onClose={onClose}
+      footer={
+        <button
+          className="btn-accent sh-done"
+          disabled={!draft.title.trim()}
+          onClick={() => onAdd({ ...draft, title: draft.title.trim() })}
+        >
+          Add to the day
+        </button>
+      }
+    >
+      <BlockForm block={draft} onChange={(c) => setDraft((d) => ({ ...d, ...c }))} />
+    </Sheet>
+  )
+}
 
 function AddBlock({ onAdd, lastEnd }: { onAdd: (b: Block) => void; lastEnd: number }) {
   const [title, setTitle] = useState('')

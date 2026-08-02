@@ -8,6 +8,7 @@ import {
   SyncStatus, cloudEnabled, onAuth, pullState, pushState, subscribeToState, touchDevice,
 } from './cloud'
 import { FONTS, loadPref, resolveFontFamily, savePref } from './prefs'
+import { PHONE, TOUCH, useMediaQuery } from './useMedia'
 import Account from './Account'
 import UpdateBanner from './UpdateBanner'
 import { useAppUpdate } from './update'
@@ -46,6 +47,8 @@ function initialTheme(): Theme {
 
 export default function App() {
   const [state, setState] = useState<AppState>(loadState)
+  const phone = useMediaQuery(PHONE)
+  const touch = useMediaQuery(TOUCH)
   const [tab, setTab] = useState<Tab>(initialTab)
   const [date, setDate] = useState<string>(todayStr)
   const [theme, setTheme] = useState<Theme>(initialTheme)
@@ -258,10 +261,14 @@ export default function App() {
       )}
 
       <main className="content">
-        <StyleQuick
-          theme={theme} setTheme={(t) => setTheme(t as Theme)}
-          font={font} setFont={setFont}
-        />
+        {/* a phone reaches theme and font through You — no floating
+            duplicate of the same controls over the schedule */}
+        {!phone && (
+          <StyleQuick
+            theme={theme} setTheme={(t) => setTheme(t as Theme)}
+            font={font} setFont={setFont}
+          />
+        )}
         <div className="view" key={tab}>
           {tab === 'day' && <Day state={state} setState={setState} date={date} setDate={setDate} />}
           {tab === 'routine' && <Routine state={state} setState={setState} onSeeDay={() => setTab('day')} />}
@@ -304,7 +311,9 @@ export default function App() {
       <UpdateBanner update={update} />
 
       <footer className="foot">one day, in order.</footer>
-      <TipLayer />
+      {/* hover tooltips have no meaning without a pointer, and on touch
+          they fire on tap and linger over what you just pressed */}
+      {!touch && <TipLayer />}
     </div>
   )
 }
