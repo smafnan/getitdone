@@ -2,6 +2,11 @@ name: Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to attach the APK to (e.g. v1.0.0)'
+        required: false
+        default: ''
   push:
     tags:
       - 'v*'
@@ -24,7 +29,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
 
       - run: npm ci
 
@@ -53,8 +57,9 @@ jobs:
           path: Getitdone-android.apk
 
       - name: Attach APK to the release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: Getitdone-android.apk
           generate_release_notes: true
