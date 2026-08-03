@@ -41,7 +41,7 @@ Everyday tasks laid end to end along the clock — this from 9:00 to 9:45, the n
 | **Android** | [`GetItDone-android.apk`](https://github.com/smafnan/getitdone/releases/latest) | Debug-signed, so allow "Install unknown apps" when asked. The PWA install also works from Chrome's ⋮ menu. |
 | **Windows** | [`GetItDone-Setup-<version>.exe`](https://github.com/smafnan/getitdone/releases/latest) | Unsigned — SmartScreen will ask; choose **More info → Run anyway**. |
 | **macOS** | [`GetItDone-<version>-arm64.dmg`](https://github.com/smafnan/getitdone/releases/latest) (Apple Silicon) or [`-x64.dmg`](https://github.com/smafnan/getitdone/releases/latest) (Intel) | Unsigned — right-click → **Open** the first time. |
-| **Linux** | [`GetItDone-<version>.AppImage`](https://github.com/smafnan/getitdone/releases/latest) | `chmod +x` it, then run. |
+| **Linux** | [the `.AppImage`](https://github.com/smafnan/getitdone/releases/latest) | `chmod +x` it, then run. |
 
 Every installer is built in CI from a tagged commit — see
 [`.github/workflows`](.github/workflows) — so what you download is exactly what is in the
