@@ -50,7 +50,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx electron-builder --mac --publish never
+      # the runner is Apple Silicon; ask for Intel as well so both Macs are covered
+      - run: npx electron-builder --mac --arm64 --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: Getitdone-macOS
