@@ -9,6 +9,7 @@ import {
 } from './cloud'
 import { FONTS, loadPref, resolveFontFamily, savePref } from './prefs'
 import { PHONE, TOUCH, useMediaQuery } from './useMedia'
+import Sheet, { SheetAction, SheetField } from './Sheet'
 import Account from './Account'
 import UpdateBanner from './UpdateBanner'
 import { useAppUpdate } from './update'
@@ -57,6 +58,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null)
   const [sync, setSync] = useState<SyncStatus>(cloudEnabled ? 'signed-out' : 'off')
   const [showAccount, setShowAccount] = useState(false)
+  const [menu, setMenu] = useState(false)
   const [verified, setVerified] = useState(false)
 
   // chime the moment today's clock walks into a block — whichever date
@@ -214,41 +216,107 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="ctrls">
-          <div className="theme-picker" role="group" aria-label="Theme">
+        {/* A phone gets an app bar: mark on the left, everything else
+            folded behind one button on the right. */}
+        {phone ? (
+          <button className="menu-btn" onClick={() => setMenu(true)} aria-label="Menu" aria-haspopup="dialog">
+            <span aria-hidden>☰</span>
+          </button>
+        ) : (
+          <div className="ctrls">
+            <div className="theme-picker" role="group" aria-label="Theme">
+              {THEMES.map((th) => (
+                <button
+                  key={th.id}
+                  className={`ctrl-btn ${theme === th.id ? 'active' : ''}`}
+                  title={th.title}
+                  onClick={() => setTheme(th.id)}
+                >
+                  {th.icon}
+                </button>
+              ))}
+            </div>
+            <button
+              className="ctrl-btn"
+              title={fullscreen ? 'Exit full screen' : 'Full screen'}
+              onClick={toggleFullscreen}
+            >
+              {fullscreen ? '🗗' : '⛶'}
+            </button>
+            <button
+              className={`ctrl-btn account-btn ${user ? 'signed-in' : ''}`}
+              title={
+                !cloudEnabled
+                  ? 'Account (cloud sync not configured)'
+                  : user
+                    ? `${user.email} — ${sync}`
+                    : 'Sign in to back up your schedule'
+              }
+              onClick={() => setShowAccount(true)}
+            >
+              👤
+            </button>
+          </div>
+        )}
+      </header>
+
+      <Sheet open={menu} title="Look &amp; feel" onClose={() => setMenu(false)}>
+        <SheetField label="Theme">
+          <div className="sh-opts">
             {THEMES.map((th) => (
               <button
                 key={th.id}
-                className={`ctrl-btn ${theme === th.id ? 'active' : ''}`}
-                title={th.title}
+                className={`sh-opt ${theme === th.id ? 'on' : ''}`}
+                aria-pressed={theme === th.id}
                 onClick={() => setTheme(th.id)}
               >
-                {th.icon}
+                <span className="sh-opt-icon" aria-hidden>{th.icon}</span>
+                <span className="sh-opt-label">{th.title.split(' — ')[0]}</span>
+                <span className="sh-opt-note">{th.title.split(' — ')[1]}</span>
+                {theme === th.id && <span className="sh-opt-check" aria-hidden>✓</span>}
               </button>
             ))}
           </div>
-          <button
-            className="ctrl-btn"
-            title={fullscreen ? 'Exit full screen' : 'Full screen'}
-            onClick={toggleFullscreen}
-          >
-            {fullscreen ? '🗗' : '⛶'}
-          </button>
-          <button
-            className={`ctrl-btn account-btn ${user ? 'signed-in' : ''}`}
-            title={
+        </SheetField>
+
+        <SheetField label="Font">
+          <div className="sh-fonts">
+            {FONTS.map((f) => (
+              <button
+                key={f.id}
+                className={`sh-font ${font === f.id ? 'on' : ''}`}
+                style={{ fontFamily: f.family }}
+                aria-pressed={font === f.id}
+                onClick={() => setFont(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </SheetField>
+
+        <div className="sh-actions">
+          <SheetAction
+            icon={user ? '◉' : '○'}
+            label={
               !cloudEnabled
-                ? 'Account (cloud sync not configured)'
+                ? 'Account — cloud sync not configured'
                 : user
-                  ? `${user.email} — ${sync}`
-                  : 'Sign in to back up your schedule'
+                  ? `${user.email} · ${sync}`
+                  : 'Log in to back up your schedule'
             }
-            onClick={() => setShowAccount(true)}
-          >
-            👤
-          </button>
+            onClick={() => {
+              setMenu(false)
+              setShowAccount(true)
+            }}
+          />
+          <SheetAction
+            icon={fullscreen ? '🗗' : '⛶'}
+            label={fullscreen ? 'Leave full screen' : 'Full screen'}
+            onClick={toggleFullscreen}
+          />
         </div>
-      </header>
+      </Sheet>
 
       {showAccount && (
         <Account

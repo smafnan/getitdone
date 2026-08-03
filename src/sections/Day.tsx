@@ -41,6 +41,7 @@ export default function Day({ state, setState, date, setDate }: Props) {
   // on a phone, editing happens in a sheet rather than in the row
   const [editId, setEditId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  const [dayMenu, setDayMenu] = useState(false)
 
   const cur = isToday ? currentIndex(slots, now) : -1
   const next = isToday ? nextIndex(slots, now) : -1
@@ -70,21 +71,43 @@ export default function Day({ state, setState, date, setDate }: Props) {
       <Now slots={slots} cur={cur} next={next} now={now} isToday={isToday} date={date} />
 
       <section className="panel">
-        <div className="panel-head">
-          <h2>{longDate(date)}</h2>
+        {/* the date strip above already says which day this is, so the
+            phone spends the line on the numbers instead of repeating it */}
+        <div className={`panel-head ${phone ? 'compact' : ''}`}>
+          {!phone && <h2>{longDate(date)}</h2>}
           <span className="panel-stat">
-            <b>{fmtDuration(sum.planned)}</b> planned
-            {sum.total > 0 && (
+            {phone ? (
               <>
-                {' · '}
-                <b className="accent">{sum.doneCount}</b>/{sum.total} done
+                <b>{shortDuration(sum.planned)}</b> planned
+                {sum.total > 0 && (
+                  <>
+                    {' · '}
+                    <b className="accent">{sum.doneCount}</b>/{sum.total} done
+                  </>
+                )}
+                {sum.free > 0 && <> · {shortDuration(sum.free)} free</>}
+              </>
+            ) : (
+              <>
+                <b>{fmtDuration(sum.planned)}</b> planned
+                {sum.total > 0 && (
+                  <>
+                    {' · '}
+                    <b className="accent">{sum.doneCount}</b>/{sum.total} done
+                  </>
+                )}
+                {sum.free > 0 && <> · {fmtDuration(sum.free)} free</>}
               </>
             )}
-            {sum.free > 0 && <> · {fmtDuration(sum.free)} free</>}
           </span>
+          {phone && (
+            <button className="panel-more" onClick={() => setDayMenu(true)} aria-label="Day options" aria-haspopup="dialog">
+              ⋯
+            </button>
+          )}
         </div>
 
-        <div className="day-tools">
+        <div className="day-tools" hidden={phone}>
           <label className="fld">
             <span>starts</span>
             <input
@@ -139,7 +162,9 @@ export default function Day({ state, setState, date, setDate }: Props) {
 
         {derived && slots.length > 0 && (
           <p className="derived-note">
-            ✎ This day is drawn from your routine. Change anything and it becomes its own.
+            {phone
+              ? '✎ From your routine — edit to make it this day\u2019s own.'
+              : '✎ This day is drawn from your routine. Change anything and it becomes its own.'}
           </p>
         )}
 
@@ -225,6 +250,64 @@ export default function Day({ state, setState, date, setDate }: Props) {
           setAdding(false)
         }}
       />
+
+      {/* the day's own settings, off the main screen where they belong */}
+      <Sheet
+        open={dayMenu}
+        title={dayLabel(date)}
+        subtitle={sum.total ? `${fmtTime(sum.from)} → ${fmtTime(sum.to)}` : 'nothing scheduled yet'}
+        onClose={() => setDayMenu(false)}
+      >
+        <SheetField label="The day starts at" hint="where the first unpinned task begins">
+          <input
+            className="sh-input time"
+            type="time"
+            value={plan.start}
+            onChange={(e) =>
+              setState((s) => editDay(s, date, (p) => ({ ...p, start: e.target.value || p.start })))
+            }
+          />
+        </SheetField>
+
+        <div className="sh-actions">
+          {state.routine.length > 0 && (
+            <SheetAction
+              icon="↻"
+              label="Add everything from the routine"
+              onClick={() => {
+                edit((bs) => [
+                  ...bs,
+                  ...routineBlocks(state, date)
+                    .filter((r) => !bs.some((b) => b.id === r.id))
+                    .map((r) => ({ ...r, id: `${r.id}-${uid()}` })),
+                ])
+                setDayMenu(false)
+              }}
+            />
+          )}
+          {!derived && (
+            <SheetAction
+              icon="⟲"
+              label="Reset — follow the routine again"
+              onClick={() => {
+                setState((s) => resetDay(s, date))
+                setDayMenu(false)
+              }}
+            />
+          )}
+          {slots.length > 0 && (
+            <SheetAction
+              icon="✕"
+              label="Clear the whole day"
+              danger
+              onClick={() => {
+                setState((s) => putDay(s, date, { start: plan.start, blocks: [] }))
+                setDayMenu(false)
+              }}
+            />
+          )}
+        </div>
+      </Sheet>
     </div>
   )
 }

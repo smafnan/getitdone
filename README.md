@@ -56,11 +56,11 @@ No projects, no labels, no priorities, no inbox.
 | **Per-weekday routines** | A routine task can run every day, or only on the days you choose. |
 | **A chime** | A soft WebAudio bell — plus a system notification, if you allow one — the moment the clock walks into the next block. |
 | **Review** | Saved days, your streak, the share of blocks you actually kept, hours done vs. planned, and which tasks you keep scheduling but never do. |
-| **Drag, tick, colour** | Reorder by dragging or with the arrows, tick blocks off, tag them with sticker colours. |
+| **Drag, tick, colour** | Reorder by dragging or with the arrows on a desktop, from the sheet on a phone; tick blocks off; tag them with sticker colours. |
 | **Three themes** | Paper (hand-drawn light), Night (the same doodle in chalk), Neo (modern, luminous) — with eight display faces, all self-hosted. |
 | **Local-first** | Everything lives on your device. An account is optional; without one nothing ever leaves the machine. |
 | **Everywhere** | Installable PWA, desktop app via Electron with auto-update, Android & iOS via Capacitor. |
-| **Built for the phone** | On a narrow screen each block becomes a full-width card — the time on its own line, the colour as the left edge — so the controls stay reachable down to 320px. Verified for horizontal overflow across 16 widths. |
+| **Built for the phone** | Its own interaction model, not a squeezed desktop: an app bar with an overflow menu, list rows that open a bottom sheet, and a type ramp a size down. Verified down to 320px. |
 
 <p align="center">
   <img src="docs/routine.jpg" width="49%" alt="The everyday routine" />
@@ -117,12 +117,18 @@ editing.** Each row is time, title, length and a tick — one glance, one tap. E
 else lives in a bottom sheet that slides up, dims the page behind it, and dismisses by
 backdrop tap, Escape, or being flicked downwards.
 
+The chrome follows the same rule. The header is an app bar — the mark on the left, one
+button on the right — and theme, font, full screen and the account all fold behind it.
+Each panel's own settings sit under a `⋯` rather than a toolbar of chips.
+
 <p align="center">
-  <img src="docs/mobile.png" width="720" alt="The phone list beside the editing sheet" />
+  <img src="docs/mobile.png" width="290" alt="The day on a phone" />
+  &nbsp;&nbsp;
+  <img src="docs/mobile-menu.png" width="290" alt="Theme and font in the overflow sheet" />
 </p>
 
-The result is a block row of **71px instead of 243px**, and a day that scrolls in half the
-distance. Also handled the way a native app would:
+The result is a block row of **61px instead of 243px**, and a day that scrolls in a third
+of the distance. Also handled the way a native app would:
 
 - every target meets the platform floor — 44pt iOS / 48dp Android — including the colour
   swatches, which are 46px in the sheet rather than 15px in a row
@@ -134,6 +140,8 @@ distance. Also handled the way a native app would:
 - 16px on every text field, because anything smaller makes iOS Safari zoom on focus
 - the tab bar docks to the bottom with safe-area padding; the header collapses to one line
   in landscape; tablets get the tabs on their own row
+- a phone type ramp a size down from the desktop one — body, headings, rows and stat
+  cards all tighten together rather than the desktop scale being squeezed into 390px
 - hover affordances, tooltips and HTML5 drag are switched off on touch, where they either
   do nothing or fire at the wrong moment — reordering moves into the sheet instead
 

@@ -1726,6 +1726,91 @@ body { overscroll-behavior-y: none; }
   background: var(--card);
 }
 
+/* ---------- App bar & overflow buttons ---------- */
+
+.menu-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 11px 13px 10px 12px;
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* the "⋯" that holds a panel's own settings */
+.panel-more {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin-inline-start: auto;
+  padding: 0;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 10px 12px 9px 11px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+/* keep the 44pt target without drawing a 44px box */
+.panel-more, .block-row.phone .tickbox { position: relative; }
+.panel-more::after, .block-row.phone .tickbox::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+/* ---------- Sheet option lists ---------- */
+
+.sh-opts { display: flex; flex-direction: column; gap: 6px; }
+.sh-opt {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: var(--wob-sm);
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 16px;
+  text-align: start;
+  cursor: pointer;
+}
+.sh-opt.on { background: var(--sand); color: var(--on-sand); }
+.sh-opt-icon { font-size: 17px; text-align: center; }
+.sh-opt-label { font-weight: 700; }
+.sh-opt-note {
+  grid-column: 2;
+  grid-row: 2;
+  font-family: var(--script);
+  font-size: 13px;
+  opacity: 0.75;
+}
+.sh-opt-check { grid-column: 3; grid-row: 1 / -1; font-size: 17px; font-weight: 700; }
+
+.sh-fonts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sh-font {
+  min-height: 46px;
+  padding: 0 14px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: var(--wob-sm);
+  color: var(--ink);
+  font-size: 15.5px;
+  cursor: pointer;
+}
+.sh-font.on { background: var(--sand); color: var(--on-sand); font-weight: 700; }
+
 /* ---------- Sheet fields ---------- */
 
 .sh-field { display: flex; flex-direction: column; gap: 9px; }
@@ -1869,17 +1954,39 @@ body { overscroll-behavior-y: none; }
 .sh-done:disabled { opacity: 0.45; }
 .sh-done:hover { transform: none; }
 
-/* ---------- Phone layout ---------- */
+/* ---------- Phone layout ----------
+   Everything here is a size down from the desktop scale. A phone is
+   held closer to the face and has a fraction of the room, so the type
+   ramp, the padding and the row heights all tighten together.
+   ------------------------------------------------------------------ */
 
 @media (max-width: 680px) {
-  .app { padding-left: 14px; padding-right: 14px; }
+  body { font-size: 15px; line-height: 1.4; }
 
-  .topbar { position: static; flex-direction: column; align-items: stretch; gap: 12px; }
-  .brand { justify-content: center; font-size: 19px; }
-  .ctrls { justify-content: center; }
-  /* theme and font live in You on a phone */
+  .app { padding-left: 13px; padding-right: 13px; }
+  .section { gap: 14px; }
+
+  /* --- app bar: mark on the left, one button on the right --- */
+  .topbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: max(8px, env(safe-area-inset-top)) 0 9px;
+    margin-bottom: 13px;
+    border-bottom: 2px dashed var(--ink);
+  }
+  .brand {
+    justify-content: flex-start;
+    font-size: 15.5px;
+    letter-spacing: 0.05em;
+    gap: 8px;
+    transform: none;
+  }
+  .brand-mark { width: 25px; height: 25px; }
   .style-quick { display: none; }
 
+  /* --- bottom tab bar --- */
   .tabs {
     position: fixed;
     left: 0;
@@ -1888,73 +1995,118 @@ body { overscroll-behavior-y: none; }
     z-index: 50;
     justify-content: space-around;
     align-items: stretch;
-    gap: 4px;
+    gap: 3px;
     background: var(--paper);
-    border-top: 3px dashed var(--ink);
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-top: 2.5px dashed var(--ink);
+    padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
     flex-wrap: nowrap;
   }
   .tab {
     flex: 1;
     flex-direction: column;
     justify-content: center;
-    gap: 3px;
-    padding: 6px 2px;
-    min-height: 52px;
-    font-size: 11.5px;
+    gap: 2px;
+    padding: 5px 2px;
+    min-height: 48px;
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
     min-width: 0;
     box-shadow: none;
+    border-width: 1.5px;
   }
-  .tab-icon { font-size: 17px; }
+  .tab-icon { font-size: 15px; }
   .tab:nth-child(odd), .tab:nth-child(even) { transform: none; }
   .tab.active { transform: none; box-shadow: var(--shadow-sm); }
 
-  .hero { padding: 22px 14px 20px; }
-  .panel { padding: 16px 12px; }
-  .datebar { gap: 8px; }
-  .datebar-mid { font-size: 17px; gap: 8px; }
-  .nav-day { min-width: 46px; font-size: 19px; }
+  /* --- panels --- */
+  .panel { padding: 12px 11px; }
+  .panel-head { margin-bottom: 10px; gap: 8px; }
+  .panel-head h2 { font-size: 14.5px; transform: none; }
+  .panel-stat { font-size: 13px; }
+  /* one line: the numbers, then the overflow button */
+  .panel-head.compact { align-items: center; flex-wrap: nowrap; margin-bottom: 9px; }
+  .panel-head.compact .panel-stat { flex: 1; min-width: 0; }
+  .day-tools[hidden] { display: none; }
+
+  /* --- the now card --- */
+  .hero { padding: 14px 13px 15px; border-radius: 20px 24px 21px 25px / 24px 20px 25px 21px; }
+  .hero::after { left: 34px; bottom: -13px; width: 18px; height: 18px; }
+  .hero-kicker { font-size: 15px; margin-bottom: 2px; }
+  .hero-num { font-size: clamp(19px, 5.2vw, 26px); line-height: 1.2; }
+  .hero-num.small { font-size: clamp(17px, 4.4vw, 22px); }
+  .hero-line { font-size: 15.5px; }
+  .hero-sub { font-size: 13.5px; margin-top: 8px; }
+  .hero .bar { margin-top: 12px; }
+  .bar { height: 12px; }
+  .bar-meta { font-size: 12.5px; margin-top: 4px; }
+
+  /* --- date strip --- */
+  .datebar { gap: 7px; margin-bottom: 0; }
+  .datebar-mid { font-size: 15px; gap: 7px; transform: none; }
+  .date-in { padding: 3px 6px; font-size: 13px; }
+  .nav-day { min-width: 42px; min-height: 42px; font-size: 17px; padding: 0; }
+  .today-jump { font-size: 12.5px; }
+
+  /* --- the list --- */
+  .timeline { gap: 7px; }
+  .block-row.phone, .rt-row.phone { min-height: 58px; padding: 6px 8px 6px 5px; gap: 9px; }
+  .block-row.phone .tickbox { width: 38px; height: 38px; font-size: 17px; }
+  .row-open { min-height: 46px; padding: 3px 3px; row-gap: 0; }
+  .row-when { font-size: 11.5px; }
+  .row-title { font-size: 15.5px; }
+  .row-sub { font-size: 13px; }
+  .row-len { font-size: 13.5px; }
+  .row-chev { font-size: 18px; }
+  .gap-row { padding: 3px 2px; }
+  .gap-txt { font-size: 13px; }
+  .now-line { font-size: 13.5px; padding: 2px 2px; }
+  .now-dot { width: 8px; height: 8px; }
+  .derived-note, .empty-note { font-size: 14.5px; margin-bottom: 10px; }
+  .empty-note { padding: 20px 10px; }
+  .add-fab { min-height: 48px; font-size: 16px; margin-top: 13px; }
 
   /* 16px on anything typed into: smaller makes iOS zoom the page */
   input, select, textarea { font-size: 16px; }
-  .fld input, .date-in, .account-form input, .acc-row input, .add-form input { font-size: 16px; }
-
-  .timeline { gap: 8px; }
-
-  /* --- forms that remain on phones --- */
-  .day-tools { gap: 10px; }
-  .day-span { flex: 1 1 100%; font-size: 16px; padding-bottom: 0; }
   .fld input[type='date'], .fld input[type='time'], .fld input[type='number'] {
     min-width: 0;
     width: 100%;
-    min-height: 46px;
+    min-height: 44px;
   }
 
   /* --- review --- */
-  .stat-row { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-  .stat-num { font-size: 30px; }
-  .stat-card { padding: 13px 14px; }
-  .daybars { height: 150px; }
-  .daybar { min-width: 26px; }
+  .stat-row { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; }
+  .stat-card { padding: 11px 12px; gap: 2px; }
+  .stat-num { font-size: 26px; }
+  .stat-label { font-size: 15px; }
+  .stat-sub { font-size: 13px; }
+  .daybars { height: 132px; }
+  .daybar { min-width: 24px; }
+  .daybar-tick { font-size: 11px; }
   .tstat { grid-template-columns: 1fr auto; }
   .tstat-bar { grid-column: 1 / -1; }
+  .tstat-name, .tstat-num { font-size: 14px; }
+
+  /* --- you --- */
+  .acc-row > span { font-size: 14px; }
+  .small { font-size: 14.5px; }
 
   /* --- targets --- */
   .ctrl-btn { min-width: 44px; min-height: 44px; }
   .icon-btn { min-width: 44px; min-height: 44px; }
-  .chip, .chip-btn { min-height: 44px; }
-  .daypick .chip { min-height: 40px; padding: 6px 12px; font-size: 13.5px; }
-  .daypick .chip.day { min-width: 46px; }
+  .chip, .chip-btn { min-height: 42px; font-size: 13.5px; }
+  .daypick .chip { min-height: 38px; padding: 5px 11px; font-size: 13px; }
+  .daypick .chip.day { min-width: 44px; }
 }
 
 /* The tightest phones still in use (iPhone SE, 320px). */
 @media (max-width: 380px) {
   .app { padding-left: 10px; padding-right: 10px; }
   .panel { padding: 14px 10px; }
-  .block-row.phone { gap: 8px; min-height: 62px; }
-  .block-row.phone .tickbox { width: 40px; height: 40px; }
-  .row-title { font-size: 16px; }
-  .row-when { font-size: 12px; }
+  .block-row.phone { gap: 7px; min-height: 56px; }
+  .block-row.phone .tickbox { width: 36px; height: 36px; }
+  .row-title { font-size: 15px; }
+  .row-when { font-size: 11px; }
+  .brand { font-size: 14px; }
   .tab { font-size: 10.5px; }
   .datebar-mid { font-size: 15.5px; }
   .stat-row { grid-template-columns: 1fr 1fr; }

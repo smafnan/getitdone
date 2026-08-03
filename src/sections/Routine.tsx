@@ -38,6 +38,7 @@ export default function Routine({ state, setState, onSeeDay }: Props) {
 
   const [editId, setEditId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  const [menu, setMenu] = useState(false)
 
   const setRoutine = (fn: (r: RoutineItem[]) => RoutineItem[]) =>
     setState((s) => ({ ...s, routine: fn(s.routine) }))
@@ -58,12 +59,17 @@ export default function Routine({ state, setState, onSeeDay }: Props) {
       <section className="panel">
         <div className="panel-head">
           <h2>Your everyday tasks</h2>
+          {phone && (
+            <button className="panel-more" onClick={() => setMenu(true)} aria-label="Routine options" aria-haspopup="dialog">
+              ⋯
+            </button>
+          )}
           <span className="panel-stat">
             <b>{state.routine.length}</b> in the routine · <b className="accent">{runningToday}</b> run today
           </span>
         </div>
 
-        <div className="day-tools">
+        <div className="day-tools" hidden={phone}>
           <label className="fld">
             <span>days start at</span>
             <input
@@ -79,11 +85,13 @@ export default function Routine({ state, setState, onSeeDay }: Props) {
           <button className="chip-btn" onClick={onSeeDay}>see today →</button>
         </div>
 
-        <p className="small muted">
-          A task with no pinned time simply follows the one above it. Pin the fixed
-          points of your day — lunch, the school run — and everything else flows
-          between them.
-        </p>
+        {!phone && (
+          <p className="small muted">
+            A task with no pinned time simply follows the one above it. Pin the fixed
+            points of your day — lunch, the school run — and everything else flows
+            between them.
+          </p>
+        )}
 
         {state.routine.length === 0 ? (
           <p className="empty-note">No everyday tasks yet. Add the first one below.</p>
@@ -186,6 +194,36 @@ export default function Routine({ state, setState, onSeeDay }: Props) {
           <AddRoutine onAdd={(r) => setRoutine((rs) => [...rs, r])} />
         )}
       </section>
+
+      <Sheet
+        open={menu}
+        title="Routine"
+        subtitle={`usual day: ${fmtTime(preview.from)} → ${fmtTime(preview.to)}`}
+        onClose={() => setMenu(false)}
+      >
+        <SheetField label="Days start at" hint="where the first unpinned task begins">
+          <input
+            className="sh-input time"
+            type="time"
+            value={state.dayStart}
+            onChange={(e) => setState((s) => ({ ...s, dayStart: e.target.value || s.dayStart }))}
+          />
+        </SheetField>
+        <p className="sh-hint">
+          A task with no pinned time follows the one above it. Pin the fixed points of
+          your day — lunch, the school run — and everything else flows between them.
+        </p>
+        <div className="sh-actions">
+          <SheetAction
+            icon="◷"
+            label="See today's schedule"
+            onClick={() => {
+              setMenu(false)
+              onSeeDay()
+            }}
+          />
+        </div>
+      </Sheet>
 
       <Sheet
         open={!!editItem}
