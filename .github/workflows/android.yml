@@ -49,17 +49,17 @@ jobs:
           cd android && ./gradlew assembleDebug --no-daemon
 
       - name: Collect APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Getitdone-android.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GetItDone-android.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: Getitdone-Android
-          path: Getitdone-android.apk
+          path: GetItDone-android.apk
 
       - name: Attach APK to the release
         if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
-          files: Getitdone-android.apk
+          files: GetItDone-android.apk
           generate_release_notes: true

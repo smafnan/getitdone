@@ -35,3 +35,5 @@ linux:
     - AppImage
   icon: build/icon.png
   category: Utility
+  # without this the product name's spaces become dots in the filename
+  artifactName: GetItDone-${version}.${ext}
